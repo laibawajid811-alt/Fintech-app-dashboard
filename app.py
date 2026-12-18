@@ -6,7 +6,6 @@ from datetime import date
 
 # -------------------------------------------------
 # UniPay - Student Digital Wallet Prototype
-# Educational demonstration only. No real payments.
 # -------------------------------------------------
 
 st.set_page_config(
@@ -15,37 +14,70 @@ st.set_page_config(
     layout="wide"
 )
 
-# ---------------- CUSTOM DESIGN ----------------
+# ---------------- BLUE DESIGN ----------------
 
 st.markdown("""
 <style>
 .stApp {
-    background-color: #f4f7fc;
+    background: linear-gradient(135deg, #cce4ff 0%, #e8f3ff 50%, #b8d9ff 100%);
+    color: #102d50;
 }
+
+[data-testid="stHeader"] {
+    background: rgba(0, 60, 130, 0.08);
+}
+
 [data-testid="stSidebar"] {
-    background-color: #102d55;
+    background: linear-gradient(180deg, #073b78, #041f45);
 }
+
 [data-testid="stSidebar"] * {
     color: white !important;
 }
+
 .brand {
-    color: #1769aa;
-    font-size: 2.5rem;
-    font-weight: 800;
+    color: #0755a5;
+    font-size: 2.6rem;
+    font-weight: 850;
 }
+
 .wallet-card {
-    background: linear-gradient(125deg, #102d55, #1769aa);
+    background: linear-gradient(125deg, #06366f, #0878d1);
     color: white;
     padding: 30px;
     border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(0, 55, 120, 0.18);
 }
-div.stButton > button {
-    background-color: #1769aa;
+
+.wallet-card h1,
+.wallet-card p,
+.wallet-card div {
+    color: white !important;
+}
+
+div.stButton > button,
+div.stFormSubmitButton > button {
+    background-color: #0868bd;
     color: white;
-    border-radius: 8px;
+    border-radius: 9px;
+    border: none;
+}
+
+div.stButton > button:hover,
+div.stFormSubmitButton > button:hover {
+    background-color: #034b91;
+    color: white;
+}
+
+[data-testid="stMetric"] {
+    background: rgba(255,255,255,0.75);
+    border: 1px solid rgba(8,104,189,0.15);
+    padding: 14px;
+    border-radius: 12px;
 }
 </style>
 """, unsafe_allow_html=True)
+
 
 # ---------------- SAMPLE STUDENTS ----------------
 
@@ -55,22 +87,26 @@ STUDENTS = {
         "program": "BS Business Administration",
         "balance": 12500.0
     },
+
     "L1F23BBAM0055": {
         "name": "Rana Zohab Ahmed",
         "program": "BS Computer Science",
         "balance": 8400.0
     },
+
     "L1F23BBAM0087": {
         "name": "Fatima Ali Khan",
         "program": "BS Psychology",
         "balance": 6200.0
     },
+
     "L1F23BBAM0064": {
         "name": "Qasim Abbas Bharwana",
         "program": "BS Accounting & Finance",
         "balance": 15750.0
     }
 }
+
 
 MERCHANTS = {
     "Campus Cafeteria": "Food",
@@ -80,48 +116,91 @@ MERCHANTS = {
     "University Transport": "Transport"
 }
 
+
 # ---------------- INITIAL TRANSACTIONS ----------------
 
 def initial_transactions():
+
     data = [
         ("TXN1001", "Campus Cafeteria", "Food", -450,
-         "Payment", "Completed", "UCP-2024-001", "2026-12-02"),
+         "Payment", "Completed", "L1F23BBAM0052", "2026-12-02"),
+
         ("TXN1002", "Wallet Top-up", "Top-up", 5000,
-         "Add Money", "Completed", "UCP-2024-001", "2026-12-03"),
+         "Add Money", "Completed", "L1F23BBAM0052", "2026-12-03"),
+
         ("TXN1003", "UCP Bookstore", "Books & Stationery", -850,
-         "Payment", "Completed", "UCP-2024-001", "2026-12-05"),
-        ("TXN1004", "Ali Ahmed", "Transfer", -700,
-         "Transfer", "Completed", "UCP-2024-001", "2026-12-07"),
+         "Payment", "Completed", "L1F23BBAM0052", "2026-12-05"),
+
+        ("TXN1004", "Transfer to Rana Zohab Ahmed", "Transfer", -700,
+         "Transfer", "Completed", "L1F23BBAM0052", "2026-12-07"),
+
         ("TXN1005", "Printing Shop", "Printing", -250,
-         "Payment", "Completed", "UCP-2024-001", "2026-12-09"),
+         "Payment", "Completed", "L1F23BBAM0052", "2026-12-09"),
+
         ("TXN1006", "Family Transfer", "Received", 3000,
-         "Received", "Completed", "UCP-2024-001", "2026-12-11"),
+         "Received", "Completed", "L1F23BBAM0052", "2026-12-11"),
+
         ("TXN1007", "Campus Coffee Shop", "Food", -320,
-         "Payment", "Completed", "UCP-2024-001", "2026-12-13"),
+         "Payment", "Completed", "L1F23BBAM0052", "2026-12-13"),
+
         ("TXN1008", "University Fee", "Education", -2000,
-         "Fee Payment", "Completed", "UCP-2024-001", "2026-12-15")
+         "Fee Payment", "Completed", "L1F23BBAM0052", "2026-12-15")
     ]
 
     return pd.DataFrame(data, columns=[
-        "Transaction ID", "Description", "Category",
-        "Amount", "Type", "Status", "Student ID", "Date"
+        "Transaction ID",
+        "Description",
+        "Category",
+        "Amount",
+        "Type",
+        "Status",
+        "Student ID",
+        "Date"
     ])
+
 
 # ---------------- SESSION STATE ----------------
 
 if "balances" not in st.session_state:
     st.session_state.balances = {
-        sid: info["balance"] for sid, info in STUDENTS.items()
+        sid: info["balance"]
+        for sid, info in STUDENTS.items()
     }
+else:
+    for sid, info in STUDENTS.items():
+        st.session_state.balances.setdefault(
+            sid, info["balance"]
+        )
+
+    st.session_state.balances = {
+        sid: st.session_state.balances[sid]
+        for sid in STUDENTS
+    }
+
 
 if "transactions" not in st.session_state:
     st.session_state.transactions = initial_transactions()
+else:
+    txns = st.session_state.transactions.copy()
+
+    if "Student ID" in txns.columns:
+        txns = txns[
+            txns["Student ID"].isin(STUDENTS.keys())
+        ]
+
+    st.session_state.transactions = txns
+
 
 if "active_student" not in st.session_state:
-    st.session_state.active_student = "UCP-2024-001"
+    st.session_state.active_student = "L1F23BBAM0052"
+
+if st.session_state.active_student not in STUDENTS:
+    st.session_state.active_student = "L1F23BBAM0052"
+
 
 if "txn_counter" not in st.session_state:
     st.session_state.txn_counter = 2001
+
 
 if "budgets" not in st.session_state:
     st.session_state.budgets = {
@@ -133,18 +212,25 @@ if "budgets" not in st.session_state:
         "Other": 2000
     }
 
+
 # ---------------- HELPER FUNCTIONS ----------------
 
 def money(value):
     return f"PKR {value:,.2f}"
 
 
-def add_transaction(description, category, amount,
-                     txn_type, student_id=None):
+def add_transaction(
+    description,
+    category,
+    amount,
+    txn_type,
+    student_id=None
+):
 
     sid = student_id or st.session_state.active_student
 
     txn_id = f"UP{st.session_state.txn_counter}"
+
     st.session_state.txn_counter += 1
 
     new_row = pd.DataFrame([{
@@ -167,7 +253,9 @@ def add_transaction(description, category, amount,
 # ---------------- ACTIVE STUDENT ----------------
 
 active_id = st.session_state.active_student
+
 student = STUDENTS[active_id]
+
 balance = st.session_state.balances[active_id]
 
 student_txns = st.session_state.transactions[
@@ -175,25 +263,32 @@ student_txns = st.session_state.transactions[
 ].copy()
 
 student_txns["Date"] = pd.to_datetime(
-    student_txns["Date"], errors="coerce"
+    student_txns["Date"],
+    errors="coerce"
 )
+
 
 # ---------------- SIDEBAR ----------------
 
 with st.sidebar:
 
     st.markdown("## 💳 UniPay")
+
     st.caption("SMART PAYMENTS FOR STUDENT LIFE")
+
     st.divider()
 
     st.markdown("**Demo Student Account**")
 
+    student_ids = list(STUDENTS.keys())
+
     selected_id = st.selectbox(
-        "Select student",
-        list(STUDENTS.keys()),
+        "Select Student",
+        student_ids,
         format_func=lambda x:
         f"{STUDENTS[x]['name']} ({x})",
-        index=list(STUDENTS.keys()).index(active_id)
+        index=student_ids.index(active_id),
+        key="student_selector"
     )
 
     if selected_id != active_id:
@@ -217,8 +312,11 @@ with st.sidebar:
     )
 
     st.divider()
+
     st.caption("University of Central Punjab")
+
     st.caption("Educational Prototype | Demo Data")
+
 
 # ---------------- HEADER ----------------
 
@@ -235,13 +333,16 @@ st.caption(
 
 st.divider()
 
+
 # =================================================
 # 1. DASHBOARD
 # =================================================
 
 if page == "Dashboard":
 
-    st.subheader(f"Welcome, {student['name'].split()[0]} 👋")
+    st.subheader(
+        f"Welcome, {student['name'].split()[0]} 👋"
+    )
 
     st.write("Here is your student wallet overview.")
 
@@ -249,12 +350,15 @@ if page == "Dashboard":
 
     total_spent = abs(
         student_txns.loc[
-            student_txns["Amount"] < 0, "Amount"
+            student_txns["Amount"] < 0,
+            "Amount"
         ].sum()
     )
 
     c1.metric("Available Balance", money(balance))
+
     c2.metric("Recorded Spending", money(total_spent))
+
     c3.metric("Transactions", len(student_txns))
 
     st.markdown(
@@ -275,12 +379,20 @@ if page == "Dashboard":
         st.subheader("Recent Transactions")
 
         if student_txns.empty:
+
             st.info("No transactions yet.")
+
         else:
+
             st.dataframe(
                 student_txns[
-                    ["Date", "Description", "Type",
-                     "Amount", "Status"]
+                    [
+                        "Date",
+                        "Description",
+                        "Type",
+                        "Amount",
+                        "Status"
+                    ]
                 ].head(6),
                 use_container_width=True,
                 hide_index=True
@@ -295,12 +407,16 @@ if page == "Dashboard":
         ].copy()
 
         if spending.empty:
+
             st.info("Your spending chart will appear here.")
+
         else:
+
             spending["Spent"] = spending["Amount"].abs()
 
             chart = spending.groupby(
-                "Category", as_index=False
+                "Category",
+                as_index=False
             )["Spent"].sum()
 
             fig = px.pie(
@@ -314,6 +430,7 @@ if page == "Dashboard":
                 fig,
                 use_container_width=True
             )
+
 
 # =================================================
 # 2. MY WALLET
@@ -352,6 +469,7 @@ elif page == "My Wallet":
     if submitted:
 
         if amount <= 0:
+
             st.error("Enter an amount greater than zero.")
 
         else:
@@ -375,6 +493,7 @@ elif page == "My Wallet":
         "This prototype changes only simulated balances "
         "during your current app session."
     )
+
 
 # =================================================
 # 3. SEND MONEY
@@ -417,14 +536,17 @@ elif page == "Send Money":
     if submitted:
 
         if amount <= 0:
+
             st.error("Enter a valid amount.")
 
         elif amount > st.session_state.balances[active_id]:
+
             st.error("Insufficient wallet balance.")
 
         else:
 
             st.session_state.balances[active_id] -= amount
+
             st.session_state.balances[recipient_id] += amount
 
             description = (
@@ -457,6 +579,7 @@ elif page == "Send Money":
             st.rerun()
 
     st.metric("Your Current Balance", money(balance))
+
 
 # =================================================
 # 4. CAMPUS PAYMENTS
@@ -500,9 +623,11 @@ elif page == "Campus Payments":
     if submitted:
 
         if amount <= 0:
+
             st.error("Enter a valid payment amount.")
 
         elif amount > st.session_state.balances[active_id]:
+
             st.error("Insufficient wallet balance.")
 
         else:
@@ -519,7 +644,7 @@ elif page == "Campus Payments":
             )
 
             st.success(
-                f"Payment of {money(amount)} to {merchant} completed "
+                f"Payment of {money(amount)} to {merchant} "
                 "(simulation)."
             )
 
@@ -529,6 +654,7 @@ elif page == "Campus Payments":
         "Real merchant QR payments would require an authorized "
         "payment partner."
     )
+
 
 # =================================================
 # 5. UNIVERSITY FEES
@@ -571,9 +697,11 @@ elif page == "University Fees":
     if submitted:
 
         if not reference.strip():
+
             st.error("Enter a fee voucher or reference number.")
 
         elif fee_amount > st.session_state.balances[active_id]:
+
             st.error("Insufficient wallet balance.")
 
         else:
@@ -593,6 +721,7 @@ elif page == "University Fees":
             )
 
             st.rerun()
+
 
 # =================================================
 # 6. TRANSACTIONS
@@ -624,11 +753,13 @@ elif page == "Transactions":
         filtered = student_txns.copy()
 
         if selected_type != "All":
+
             filtered = filtered[
                 filtered["Type"] == selected_type
             ]
 
         if search:
+
             filtered = filtered[
                 filtered["Description"].str.contains(
                     search,
@@ -662,6 +793,7 @@ elif page == "Transactions":
             mime="text/csv"
         )
 
+
 # =================================================
 # 7. ANALYTICS
 # =================================================
@@ -685,7 +817,8 @@ elif page == "Analytics":
         spending["Spent"] = spending["Amount"].abs()
 
         category_data = spending.groupby(
-            "Category", as_index=False
+            "Category",
+            as_index=False
         )["Spent"].sum()
 
         a, b = st.columns(2)
@@ -727,7 +860,8 @@ elif page == "Analytics":
                 )
 
                 st.write(
-                    f"**{category}** - {money(spent)} / {money(budget)}"
+                    f"**{category}** - "
+                    f"{money(spent)} / {money(budget)}"
                 )
 
                 st.progress(
@@ -735,6 +869,7 @@ elif page == "Analytics":
                 )
 
                 if spent > budget:
+
                     st.warning(
                         f"You have exceeded your {category.lower()} budget."
                     )
@@ -744,6 +879,7 @@ elif page == "Analytics":
         with st.form("budget_form"):
 
             new_budgets = {}
+
             cols = st.columns(3)
 
             for i, category in enumerate(
@@ -772,6 +908,7 @@ elif page == "Analytics":
             st.success("Budgets updated.")
 
             st.rerun()
+
 
 # =================================================
 # 8. REVENUE SIMULATION
@@ -913,15 +1050,16 @@ elif page == "Revenue Simulation":
         "not included in the operating-cost assumption."
     )
 
+
 # ---------------- DISCLAIMER ----------------
 
 st.divider()
 
 st.caption(
-    "Disclaimer: UniPay is an educational prototype using fictional "
-    "student accounts and simulated balances. It is not a bank, does "
-    "not store real money, does not process actual payments and does "
-    "not provide financial advice. A real service would require "
-    "university agreements and an appropriately authorized "
+    "Disclaimer: UniPay is an educational prototype using demo "
+    "student accounts and simulated balances. It is not a bank, "
+    "does not store real money, does not process actual payments "
+    "and does not provide financial advice. A real service would "
+    "require university agreements and an appropriately authorized "
     "financial partner."
 )
