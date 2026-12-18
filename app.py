@@ -50,23 +50,23 @@ div.stButton > button {
 # ---------------- SAMPLE STUDENTS ----------------
 
 STUDENTS = {
-    "UCP-2024-001": {
-        "name": "Ayesha Khan",
+    "L1F23BBAM0052": {
+        "name": "Laiba Wajid",
         "program": "BS Business Administration",
         "balance": 12500.0
     },
-    "UCP-2023-014": {
-        "name": "Ali Ahmed",
+    "L1F23BBAM0055": {
+        "name": "Rana Zohab Ahmed",
         "program": "BS Computer Science",
         "balance": 8400.0
     },
-    "UCP-2024-027": {
-        "name": "Hira Malik",
+    "L1F23BBAM0087": {
+        "name": "Fatima Ali Khan",
         "program": "BS Psychology",
         "balance": 6200.0
     },
-    "UCP-2022-008": {
-        "name": "Hamza Raza",
+    "L1F23BBAM0064": {
+        "name": "Qasim Abbas Bharwana",
         "program": "BS Accounting & Finance",
         "balance": 15750.0
     }
