@@ -1,637 +1,927 @@
 
 import streamlit as st
 import pandas as pd
-import numpy as np
 import plotly.express as px
-import plotly.graph_objects as go
+from datetime import date
 
-# --------------------------------------------------
-# PAGE CONFIGURATION
-# --------------------------------------------------
+# -------------------------------------------------
+# UniPay - Student Digital Wallet Prototype
+# Educational demonstration only. No real payments.
+# -------------------------------------------------
 
 st.set_page_config(
-    page_title="BlueVest | Investment Robo Advisor",
-    page_icon="📈",
-    layout="wide",
-    initial_sidebar_state="expanded"
+    page_title="UniPay | Student Wallet",
+    page_icon="💳",
+    layout="wide"
 )
 
-# --------------------------------------------------
-# CUSTOM BLUE THEME
-# --------------------------------------------------
+# ---------------- CUSTOM DESIGN ----------------
 
 st.markdown("""
 <style>
 .stApp {
-    background: linear-gradient(
-        135deg,
-        #061b3a 0%,
-        #0b3b70 48%,
-        #087ca7 100%
-    );
-    color: white;
+    background-color: #f4f7fc;
 }
-
 [data-testid="stSidebar"] {
-    background: linear-gradient(
-        180deg,
-        #06152e,
-        #0a2e55
-    );
+    background-color: #102d55;
 }
-
-[data-testid="stHeader"] {
-    background: transparent;
+[data-testid="stSidebar"] * {
+    color: white !important;
 }
-
-[data-testid="stMetric"] {
-    background: rgba(255,255,255,0.09);
-    border: 1px solid rgba(255,255,255,0.16);
-    padding: 15px;
-    border-radius: 14px;
-}
-
-.hero {
-    padding: 26px 28px;
-    border-radius: 20px;
-    background: linear-gradient(
-        110deg,
-        rgba(4,20,48,.88),
-        rgba(0,126,167,.45)
-    );
-    border: 1px solid rgba(255,255,255,.18);
-    margin-bottom: 22px;
-}
-
-.hero h1 {
-    color: white;
+.brand {
+    color: #1769aa;
     font-size: 2.5rem;
-    margin: 0;
+    font-weight: 800;
 }
-
-.hero p {
-    color: #d6eaff;
-    font-size: 1.05rem;
+.wallet-card {
+    background: linear-gradient(125deg, #102d55, #1769aa);
+    color: white;
+    padding: 30px;
+    border-radius: 18px;
 }
-
-.stButton > button {
-    background: #18b8d5;
-    color: #06223e;
-    border: none;
-    border-radius: 10px;
-    font-weight: bold;
+div.stButton > button {
+    background-color: #1769aa;
+    color: white;
+    border-radius: 8px;
 }
-
-.stButton > button:hover {
-    background: #75e2f2;
-    color: #06223e;
-}
-
 </style>
 """, unsafe_allow_html=True)
 
+# ---------------- SAMPLE STUDENTS ----------------
 
-# --------------------------------------------------
-# INVESTMENT RISK PROFILES
-# --------------------------------------------------
-
-RISK_PROFILES = {
-
-    "Conservative": {
-        "description": "Prioritizes capital stability and lower volatility.",
-        "allocation": {
-            "Cash & Equivalents": 10,
-            "Bonds": 55,
-            "Equities": 30,
-            "Real Assets": 5
-        },
-        "return": 0.045,
-        "volatility": 0.055
+STUDENTS = {
+    "UCP-2024-001": {
+        "name": "Ayesha Khan",
+        "program": "BS Business Administration",
+        "balance": 12500.0
     },
-
-    "Moderate": {
-        "description": "Balances long-term growth with defensive investments.",
-        "allocation": {
-            "Cash & Equivalents": 5,
-            "Bonds": 35,
-            "Equities": 50,
-            "Real Assets": 10
-        },
-        "return": 0.065,
-        "volatility": 0.095
+    "UCP-2023-014": {
+        "name": "Ali Ahmed",
+        "program": "BS Computer Science",
+        "balance": 8400.0
     },
-
-    "Growth": {
-        "description": "Focuses on long-term capital appreciation.",
-        "allocation": {
-            "Cash & Equivalents": 3,
-            "Bonds": 17,
-            "Equities": 70,
-            "Real Assets": 10
-        },
-        "return": 0.080,
-        "volatility": 0.135
+    "UCP-2024-027": {
+        "name": "Hira Malik",
+        "program": "BS Psychology",
+        "balance": 6200.0
     },
-
-    "Aggressive": {
-        "description": "Prioritizes growth while accepting substantial risk.",
-        "allocation": {
-            "Cash & Equivalents": 2,
-            "Bonds": 8,
-            "Equities": 80,
-            "Real Assets": 10
-        },
-        "return": 0.092,
-        "volatility": 0.175
+    "UCP-2022-008": {
+        "name": "Hamza Raza",
+        "program": "BS Accounting & Finance",
+        "balance": 15750.0
     }
 }
 
+MERCHANTS = {
+    "Campus Cafeteria": "Food",
+    "UCP Bookstore": "Books & Stationery",
+    "Printing & Photocopy Shop": "Printing",
+    "Campus Coffee Shop": "Food",
+    "University Transport": "Transport"
+}
 
-# --------------------------------------------------
-# RISK ASSESSMENT FUNCTION
-# --------------------------------------------------
+# ---------------- INITIAL TRANSACTIONS ----------------
 
-def choose_profile(horizon, loss_tolerance, experience):
+def initial_transactions():
+    data = [
+        ("TXN1001", "Campus Cafeteria", "Food", -450,
+         "Payment", "Completed", "UCP-2024-001", "2026-12-02"),
+        ("TXN1002", "Wallet Top-up", "Top-up", 5000,
+         "Add Money", "Completed", "UCP-2024-001", "2026-12-03"),
+        ("TXN1003", "UCP Bookstore", "Books & Stationery", -850,
+         "Payment", "Completed", "UCP-2024-001", "2026-12-05"),
+        ("TXN1004", "Ali Ahmed", "Transfer", -700,
+         "Transfer", "Completed", "UCP-2024-001", "2026-12-07"),
+        ("TXN1005", "Printing Shop", "Printing", -250,
+         "Payment", "Completed", "UCP-2024-001", "2026-12-09"),
+        ("TXN1006", "Family Transfer", "Received", 3000,
+         "Received", "Completed", "UCP-2024-001", "2026-12-11"),
+        ("TXN1007", "Campus Coffee Shop", "Food", -320,
+         "Payment", "Completed", "UCP-2024-001", "2026-12-13"),
+        ("TXN1008", "University Fee", "Education", -2000,
+         "Fee Payment", "Completed", "UCP-2024-001", "2026-12-15")
+    ]
 
-    score = 0
+    return pd.DataFrame(data, columns=[
+        "Transaction ID", "Description", "Category",
+        "Amount", "Type", "Status", "Student ID", "Date"
+    ])
 
-    score += (
-        0 if horizon == "Under 3 years"
-        else 1 if horizon == "3–7 years"
-        else 2
+# ---------------- SESSION STATE ----------------
+
+if "balances" not in st.session_state:
+    st.session_state.balances = {
+        sid: info["balance"] for sid, info in STUDENTS.items()
+    }
+
+if "transactions" not in st.session_state:
+    st.session_state.transactions = initial_transactions()
+
+if "active_student" not in st.session_state:
+    st.session_state.active_student = "UCP-2024-001"
+
+if "txn_counter" not in st.session_state:
+    st.session_state.txn_counter = 2001
+
+if "budgets" not in st.session_state:
+    st.session_state.budgets = {
+        "Food": 5000,
+        "Books & Stationery": 3000,
+        "Printing": 1500,
+        "Transport": 2500,
+        "Education": 10000,
+        "Other": 2000
+    }
+
+# ---------------- HELPER FUNCTIONS ----------------
+
+def money(value):
+    return f"PKR {value:,.2f}"
+
+
+def add_transaction(description, category, amount,
+                     txn_type, student_id=None):
+
+    sid = student_id or st.session_state.active_student
+
+    txn_id = f"UP{st.session_state.txn_counter}"
+    st.session_state.txn_counter += 1
+
+    new_row = pd.DataFrame([{
+        "Transaction ID": txn_id,
+        "Description": description,
+        "Category": category,
+        "Amount": float(amount),
+        "Type": txn_type,
+        "Status": "Completed",
+        "Student ID": sid,
+        "Date": date.today().isoformat()
+    }])
+
+    st.session_state.transactions = pd.concat(
+        [new_row, st.session_state.transactions],
+        ignore_index=True
     )
 
-    score += {
-        "Very low": 0,
-        "Some": 1,
-        "High": 2
-    }[loss_tolerance]
 
-    score += {
-        "Beginner": 0,
-        "Some experience": 1,
-        "Experienced": 2
-    }[experience]
+# ---------------- ACTIVE STUDENT ----------------
 
-    if score <= 1:
-        return "Conservative"
+active_id = st.session_state.active_student
+student = STUDENTS[active_id]
+balance = st.session_state.balances[active_id]
 
-    elif score <= 3:
-        return "Moderate"
+student_txns = st.session_state.transactions[
+    st.session_state.transactions["Student ID"] == active_id
+].copy()
 
-    elif score <= 5:
-        return "Growth"
-
-    return "Aggressive"
-
-
-# --------------------------------------------------
-# FUTURE VALUE CALCULATION
-# --------------------------------------------------
-
-def future_value(initial, monthly, annual_return, years):
-
-    months = int(years * 12)
-
-    monthly_rate = (
-        (1 + annual_return) ** (1 / 12)
-    ) - 1
-
-    balance = initial
-
-    values = [balance]
-
-    for _ in range(months):
-
-        balance = (
-            balance * (1 + monthly_rate)
-            + monthly
-        )
-
-        values.append(balance)
-
-    return np.array(values)
-
-
-# --------------------------------------------------
-# APPLICATION HEADER
-# --------------------------------------------------
-
-st.markdown("""
-<div class="hero">
-
-    <h1>BlueVest 📈</h1>
-
-    <p>
-    Your Smart Investment Robo-Advisor
-    </p>
-
-</div>
-""", unsafe_allow_html=True)
-
-
-st.warning(
-    "Educational prototype only. This application "
-    "does not provide regulated financial advice, "
-    "execute trades, or guarantee investment returns."
+student_txns["Date"] = pd.to_datetime(
+    student_txns["Date"], errors="coerce"
 )
 
-
-# --------------------------------------------------
-# SIDEBAR: USER INFORMATION
-# --------------------------------------------------
+# ---------------- SIDEBAR ----------------
 
 with st.sidebar:
 
-    st.title("Investor Profile")
+    st.markdown("## 💳 UniPay")
+    st.caption("SMART PAYMENTS FOR STUDENT LIFE")
+    st.divider()
 
-    st.caption(
-        "Provide your information to generate "
-        "an illustrative investment profile."
+    st.markdown("**Demo Student Account**")
+
+    selected_id = st.selectbox(
+        "Select student",
+        list(STUDENTS.keys()),
+        format_func=lambda x:
+        f"{STUDENTS[x]['name']} ({x})",
+        index=list(STUDENTS.keys()).index(active_id)
     )
 
-    age = st.slider(
-        "Your Age",
-        18,
-        90,
-        30
-    )
+    if selected_id != active_id:
+        st.session_state.active_student = selected_id
+        st.rerun()
 
-    horizon = st.selectbox(
-        "Investment Time Horizon",
+    st.caption(student["program"])
+
+    page = st.radio(
+        "NAVIGATION",
         [
-            "Under 3 years",
-            "3–7 years",
-            "More than 7 years"
+            "Dashboard",
+            "My Wallet",
+            "Send Money",
+            "Campus Payments",
+            "University Fees",
+            "Transactions",
+            "Analytics",
+            "Revenue Simulation"
         ]
-    )
-
-    loss_tolerance = st.select_slider(
-        "Risk Tolerance",
-        options=[
-            "Very low",
-            "Some",
-            "High"
-        ],
-        value="Some"
-    )
-
-    experience = st.selectbox(
-        "Investment Experience",
-        [
-            "Beginner",
-            "Some experience",
-            "Experienced"
-        ]
-    )
-
-    currency = st.selectbox(
-        "Currency",
-        ["PKR", "USD", "GBP", "EUR"]
     )
 
     st.divider()
+    st.caption("University of Central Punjab")
+    st.caption("Educational Prototype | Demo Data")
 
-    st.caption(
-        "BlueVest Investment Planning Platform"
-    )
+# ---------------- HEADER ----------------
 
-
-# --------------------------------------------------
-# GENERATE INVESTMENT PROFILE
-# --------------------------------------------------
-
-profile_name = choose_profile(
-    horizon,
-    loss_tolerance,
-    experience
+st.markdown(
+    '<p class="brand">UniPay</p>',
+    unsafe_allow_html=True
 )
 
-profile = RISK_PROFILES[profile_name]
+st.markdown("Smart Payments for Student Life.")
 
-
-st.subheader("Your Investment Profile")
-
-col1, col2 = st.columns([1, 2])
-
-with col1:
-
-    st.metric(
-        "Recommended Risk Profile",
-        profile_name
-    )
-
-with col2:
-
-    st.write(profile["description"])
-
-    st.caption(
-        f"Your selected investment horizon is {horizon}. "
-        f"Your age is {age}."
-    )
-
-
-# --------------------------------------------------
-# ASSET ALLOCATION
-# --------------------------------------------------
+st.caption(
+    f"University of Central Punjab | Student ID: {active_id}"
+)
 
 st.divider()
 
-st.subheader("Recommended Asset Allocation")
+# =================================================
+# 1. DASHBOARD
+# =================================================
 
-allocation_df = pd.DataFrame({
+if page == "Dashboard":
 
-    "Asset Class": list(
-        profile["allocation"].keys()
-    ),
+    st.subheader(f"Welcome, {student['name'].split()[0]} 👋")
 
-    "Allocation (%)": list(
-        profile["allocation"].values()
+    st.write("Here is your student wallet overview.")
+
+    c1, c2, c3 = st.columns(3)
+
+    total_spent = abs(
+        student_txns.loc[
+            student_txns["Amount"] < 0, "Amount"
+        ].sum()
     )
 
-})
+    c1.metric("Available Balance", money(balance))
+    c2.metric("Recorded Spending", money(total_spent))
+    c3.metric("Transactions", len(student_txns))
 
-
-col_chart, col_table = st.columns([1.4, 1])
-
-with col_chart:
-
-    fig = px.pie(
-        allocation_df,
-        names="Asset Class",
-        values="Allocation (%)",
-        hole=0.58,
-        title=f"{profile_name} Portfolio Allocation",
-        template="plotly_dark"
+    st.markdown(
+        f"""
+        <div class="wallet-card">
+            <div>AVAILABLE WALLET BALANCE</div>
+            <h1>{money(balance)}</h1>
+            <p>{student['name']} | {active_id}</p>
+        </div>
+        """,
+        unsafe_allow_html=True
     )
 
-    fig.update_layout(
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        font_color="white"
+    left, right = st.columns([1.4, 1])
+
+    with left:
+
+        st.subheader("Recent Transactions")
+
+        if student_txns.empty:
+            st.info("No transactions yet.")
+        else:
+            st.dataframe(
+                student_txns[
+                    ["Date", "Description", "Type",
+                     "Amount", "Status"]
+                ].head(6),
+                use_container_width=True,
+                hide_index=True
+            )
+
+    with right:
+
+        st.subheader("Spending by Category")
+
+        spending = student_txns[
+            student_txns["Amount"] < 0
+        ].copy()
+
+        if spending.empty:
+            st.info("Your spending chart will appear here.")
+        else:
+            spending["Spent"] = spending["Amount"].abs()
+
+            chart = spending.groupby(
+                "Category", as_index=False
+            )["Spent"].sum()
+
+            fig = px.pie(
+                chart,
+                names="Category",
+                values="Spent",
+                hole=0.55
+            )
+
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
+
+# =================================================
+# 2. MY WALLET
+# =================================================
+
+elif page == "My Wallet":
+
+    st.subheader("My Wallet")
+
+    st.metric("Available Balance", money(balance))
+
+    st.markdown("### Add Money")
+
+    st.write("Simulate adding funds to your UniPay wallet.")
+
+    with st.form("topup_form"):
+
+        amount = st.number_input(
+            "Top-up Amount (PKR)",
+            min_value=100.0,
+            max_value=100000.0,
+            value=1000.0,
+            step=100.0
+        )
+
+        source = st.selectbox(
+            "Funding Source",
+            [
+                "Bank Transfer (Simulated)",
+                "Family Transfer (Simulated)"
+            ]
+        )
+
+        submitted = st.form_submit_button("Add Funds")
+
+    if submitted:
+
+        if amount <= 0:
+            st.error("Enter an amount greater than zero.")
+
+        else:
+
+            st.session_state.balances[active_id] += amount
+
+            add_transaction(
+                f"Wallet Top-up - {source}",
+                "Top-up",
+                amount,
+                "Add Money"
+            )
+
+            st.success(
+                f"{money(amount)} added successfully (simulation)."
+            )
+
+            st.rerun()
+
+    st.info(
+        "This prototype changes only simulated balances "
+        "during your current app session."
     )
+
+# =================================================
+# 3. SEND MONEY
+# =================================================
+
+elif page == "Send Money":
+
+    st.subheader("Send Money")
+
+    st.write("Transfer simulated funds to another UniPay student.")
+
+    recipients = [
+        sid for sid in STUDENTS if sid != active_id
+    ]
+
+    with st.form("transfer_form"):
+
+        recipient_id = st.selectbox(
+            "Recipient",
+            recipients,
+            format_func=lambda x:
+            f"{STUDENTS[x]['name']} ({x})"
+        )
+
+        amount = st.number_input(
+            "Transfer Amount (PKR)",
+            min_value=100.0,
+            max_value=100000.0,
+            value=500.0,
+            step=100.0
+        )
+
+        note = st.text_input(
+            "Payment Note (Optional)",
+            placeholder="e.g. Lunch contribution"
+        )
+
+        submitted = st.form_submit_button("Confirm Transfer")
+
+    if submitted:
+
+        if amount <= 0:
+            st.error("Enter a valid amount.")
+
+        elif amount > st.session_state.balances[active_id]:
+            st.error("Insufficient wallet balance.")
+
+        else:
+
+            st.session_state.balances[active_id] -= amount
+            st.session_state.balances[recipient_id] += amount
+
+            description = (
+                f"Transfer to {STUDENTS[recipient_id]['name']}"
+            )
+
+            if note.strip():
+                description += f" - {note.strip()}"
+
+            add_transaction(
+                description,
+                "Transfer",
+                -amount,
+                "Transfer",
+                student_id=active_id
+            )
+
+            add_transaction(
+                f"Transfer received from {student['name']}",
+                "Received",
+                amount,
+                "Received",
+                student_id=recipient_id
+            )
+
+            st.success(
+                f"Transfer of {money(amount)} completed (simulation)."
+            )
+
+            st.rerun()
+
+    st.metric("Your Current Balance", money(balance))
+
+# =================================================
+# 4. CAMPUS PAYMENTS
+# =================================================
+
+elif page == "Campus Payments":
+
+    st.subheader("Campus Payments")
+
+    st.write(
+        "Make a simulated payment to a participating "
+        "UCP campus merchant."
+    )
+
+    with st.form("campus_payment_form"):
+
+        merchant = st.selectbox(
+            "Select Merchant",
+            list(MERCHANTS.keys())
+        )
+
+        st.markdown("**Merchant Payment Method: QR Code**")
+
+        st.image(
+            "https://api.qrserver.com/v1/create-qr-code/"
+            "?size=150x150&data=UNIPAY-UCP-DEMO-MERCHANT",
+            width=150,
+            caption="Demo QR Code - Not connected to a payment network"
+        )
+
+        amount = st.number_input(
+            "Payment Amount (PKR)",
+            min_value=10.0,
+            max_value=50000.0,
+            value=250.0,
+            step=10.0
+        )
+
+        submitted = st.form_submit_button("Pay Merchant")
+
+    if submitted:
+
+        if amount <= 0:
+            st.error("Enter a valid payment amount.")
+
+        elif amount > st.session_state.balances[active_id]:
+            st.error("Insufficient wallet balance.")
+
+        else:
+
+            st.session_state.balances[active_id] -= amount
+
+            category = MERCHANTS[merchant]
+
+            add_transaction(
+                merchant,
+                category,
+                -amount,
+                "Campus Payment"
+            )
+
+            st.success(
+                f"Payment of {money(amount)} to {merchant} completed "
+                "(simulation)."
+            )
+
+            st.rerun()
+
+    st.caption(
+        "Real merchant QR payments would require an authorized "
+        "payment partner."
+    )
+
+# =================================================
+# 5. UNIVERSITY FEES
+# =================================================
+
+elif page == "University Fees":
+
+    st.subheader("University Fee Payments")
+
+    st.write("Simulate payment of selected university charges.")
+
+    with st.form("fee_form"):
+
+        fee_type = st.selectbox(
+            "Fee Category",
+            [
+                "Tuition Installment",
+                "Examination Fee",
+                "Library Charges",
+                "Student Card Replacement",
+                "Other University Charge"
+            ]
+        )
+
+        fee_amount = st.number_input(
+            "Amount (PKR)",
+            min_value=100.0,
+            max_value=500000.0,
+            value=5000.0,
+            step=500.0
+        )
+
+        reference = st.text_input(
+            "Fee Voucher / Reference Number",
+            placeholder="e.g. UCP-FEE-001"
+        )
+
+        submitted = st.form_submit_button("Pay University Fee")
+
+    if submitted:
+
+        if not reference.strip():
+            st.error("Enter a fee voucher or reference number.")
+
+        elif fee_amount > st.session_state.balances[active_id]:
+            st.error("Insufficient wallet balance.")
+
+        else:
+
+            st.session_state.balances[active_id] -= fee_amount
+
+            add_transaction(
+                f"{fee_type} ({reference.strip()})",
+                "Education",
+                -fee_amount,
+                "Fee Payment"
+            )
+
+            st.success(
+                f"{fee_type} payment of {money(fee_amount)} "
+                "recorded (simulation)."
+            )
+
+            st.rerun()
+
+# =================================================
+# 6. TRANSACTIONS
+# =================================================
+
+elif page == "Transactions":
+
+    st.subheader("Transaction History")
+
+    if student_txns.empty:
+
+        st.info("No transactions found.")
+
+    else:
+
+        f1, f2 = st.columns(2)
+
+        types = ["All"] + sorted(
+            student_txns["Type"].dropna().unique().tolist()
+        )
+
+        selected_type = f1.selectbox(
+            "Filter by Transaction Type",
+            types
+        )
+
+        search = f2.text_input("Search Description")
+
+        filtered = student_txns.copy()
+
+        if selected_type != "All":
+            filtered = filtered[
+                filtered["Type"] == selected_type
+            ]
+
+        if search:
+            filtered = filtered[
+                filtered["Description"].str.contains(
+                    search,
+                    case=False,
+                    na=False
+                )
+            ]
+
+        st.dataframe(
+            filtered[
+                [
+                    "Transaction ID",
+                    "Date",
+                    "Description",
+                    "Category",
+                    "Amount",
+                    "Type",
+                    "Status"
+                ]
+            ],
+            use_container_width=True,
+            hide_index=True
+        )
+
+        csv = filtered.to_csv(index=False).encode("utf-8")
+
+        st.download_button(
+            "Download Transaction History (CSV)",
+            csv,
+            file_name="unipay_transactions.csv",
+            mime="text/csv"
+        )
+
+# =================================================
+# 7. ANALYTICS
+# =================================================
+
+elif page == "Analytics":
+
+    st.subheader("Spending Analytics")
+
+    spending = student_txns[
+        student_txns["Amount"] < 0
+    ].copy()
+
+    if spending.empty:
+
+        st.info(
+            "Make a simulated payment to generate spending analytics."
+        )
+
+    else:
+
+        spending["Spent"] = spending["Amount"].abs()
+
+        category_data = spending.groupby(
+            "Category", as_index=False
+        )["Spent"].sum()
+
+        a, b = st.columns(2)
+
+        with a:
+
+            st.markdown("### Spending by Category")
+
+            fig = px.bar(
+                category_data,
+                x="Category",
+                y="Spent",
+                text_auto=".2s",
+                color="Category"
+            )
+
+            fig.update_layout(
+                showlegend=False,
+                yaxis_title="Amount (PKR)",
+                xaxis_title=""
+            )
+
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
+
+        with b:
+
+            st.markdown("### Monthly Budget Tracker")
+
+            for category, budget in st.session_state.budgets.items():
+
+                spent = float(
+                    category_data.loc[
+                        category_data["Category"] == category,
+                        "Spent"
+                    ].sum()
+                )
+
+                st.write(
+                    f"**{category}** - {money(spent)} / {money(budget)}"
+                )
+
+                st.progress(
+                    min(spent / budget, 1.0) if budget else 0.0
+                )
+
+                if spent > budget:
+                    st.warning(
+                        f"You have exceeded your {category.lower()} budget."
+                    )
+
+        st.markdown("### Set Your Monthly Budgets")
+
+        with st.form("budget_form"):
+
+            new_budgets = {}
+            cols = st.columns(3)
+
+            for i, category in enumerate(
+                st.session_state.budgets
+            ):
+
+                with cols[i % 3]:
+
+                    new_budgets[category] = st.number_input(
+                        f"{category} Budget (PKR)",
+                        min_value=0,
+                        max_value=500000,
+                        value=int(
+                            st.session_state.budgets[category]
+                        ),
+                        step=500,
+                        key=f"budget_{category}"
+                    )
+
+            saved = st.form_submit_button("Save Budgets")
+
+        if saved:
+
+            st.session_state.budgets.update(new_budgets)
+
+            st.success("Budgets updated.")
+
+            st.rerun()
+
+# =================================================
+# 8. REVENUE SIMULATION
+# =================================================
+
+elif page == "Revenue Simulation":
+
+    st.subheader("UniPay Revenue Simulation")
+
+    st.write(
+        "Explore how UniPay could earn revenue through "
+        "campus merchant transactions and university service fees."
+    )
+
+    st.caption(
+        "All values are hypothetical academic assumptions."
+    )
+
+    c1, c2 = st.columns(2)
+
+    with c1:
+
+        active_students = st.number_input(
+            "Active Students",
+            min_value=100,
+            max_value=50000,
+            value=2000,
+            step=100
+        )
+
+        transactions_per_student = st.number_input(
+            "Transactions per Student / Month",
+            min_value=1,
+            max_value=100,
+            value=20
+        )
+
+        average_amount = st.number_input(
+            "Average Transaction Amount (PKR)",
+            min_value=10,
+            max_value=100000,
+            value=300,
+            step=50
+        )
+
+    with c2:
+
+        commission_rate = st.slider(
+            "Merchant Commission Rate (%)",
+            0.0,
+            3.0,
+            0.5,
+            0.1
+        )
+
+        university_fee = st.number_input(
+            "Monthly University Service Fee (PKR)",
+            min_value=0,
+            max_value=1000000,
+            value=30000,
+            step=5000
+        )
+
+        operating_cost = st.number_input(
+            "Estimated Monthly Operating Costs (PKR)",
+            min_value=0,
+            max_value=1000000,
+            value=55000,
+            step=5000
+        )
+
+    volume = (
+        active_students *
+        transactions_per_student *
+        average_amount
+    )
+
+    commission_revenue = (
+        volume * commission_rate / 100
+    )
+
+    total_revenue = commission_revenue + university_fee
+
+    operating_result = total_revenue - operating_cost
+
+    st.divider()
+
+    r1, r2, r3, r4 = st.columns(4)
+
+    r1.metric(
+        "Monthly Payment Volume",
+        money(volume)
+    )
+
+    r2.metric(
+        "Commission Revenue",
+        money(commission_revenue)
+    )
+
+    r3.metric(
+        "Total Monthly Revenue",
+        money(total_revenue)
+    )
+
+    r4.metric(
+        "Operating Result",
+        money(operating_result),
+        delta="Surplus" if operating_result >= 0 else "Deficit"
+    )
+
+    revenue_df = pd.DataFrame({
+        "Revenue Stream": [
+            "Merchant Commission",
+            "University Service Fee"
+        ],
+        "Amount (PKR)": [
+            commission_revenue,
+            university_fee
+        ]
+    })
+
+    fig = px.bar(
+        revenue_df,
+        x="Revenue Stream",
+        y="Amount (PKR)",
+        text_auto=".2s",
+        color="Revenue Stream"
+    )
+
+    fig.update_layout(showlegend=False)
 
     st.plotly_chart(
         fig,
         use_container_width=True
     )
 
-
-with col_table:
-
-    st.dataframe(
-        allocation_df,
-        use_container_width=True,
-        hide_index=True
-    )
-
     st.info(
-        "These are illustrative asset-class "
-        "allocations, not specific security recommendations."
+        "The simulation excludes taxes and payment-partner charges "
+        "not included in the operating-cost assumption."
     )
 
-
-# --------------------------------------------------
-# INVESTMENT CALCULATOR
-# --------------------------------------------------
+# ---------------- DISCLAIMER ----------------
 
 st.divider()
 
-st.subheader("Investment Growth Calculator")
-
-st.write(
-    "Calculate the potential future value of your "
-    "investments based on your selected inputs."
-)
-
-
-col1, col2, col3 = st.columns(3)
-
-with col1:
-
-    initial_investment = st.number_input(
-        f"Initial Investment ({currency})",
-        min_value=0.0,
-        value=100000.0,
-        step=10000.0
-    )
-
-with col2:
-
-    monthly_contribution = st.number_input(
-        f"Monthly Investment ({currency})",
-        min_value=0.0,
-        value=10000.0,
-        step=1000.0
-    )
-
-with col3:
-
-    years = st.slider(
-        "Investment Duration (Years)",
-        1,
-        40,
-        15
-    )
-
-
-assumed_return = st.slider(
-    "Expected Annual Return (%)",
-    -5.0,
-    15.0,
-    float(profile["return"] * 100),
-    0.5
-) / 100
-
-
-# --------------------------------------------------
-# CALCULATE PORTFOLIO VALUE
-# --------------------------------------------------
-
-values = future_value(
-    initial_investment,
-    monthly_contribution,
-    assumed_return,
-    years
-)
-
-
-months = np.arange(len(values))
-
-projection = pd.DataFrame({
-
-    "Month": months,
-
-    "Year": months / 12,
-
-    "Portfolio Value": values
-
-})
-
-
-total_contributed = (
-    initial_investment
-    + monthly_contribution * years * 12
-)
-
-estimated_value = values[-1]
-
-estimated_growth = (
-    estimated_value - total_contributed
-)
-
-
-# --------------------------------------------------
-# FINANCIAL DASHBOARD
-# --------------------------------------------------
-
-st.subheader("Investment Dashboard")
-
-m1, m2, m3 = st.columns(3)
-
-m1.metric(
-    "Projected Portfolio Value",
-    f"{currency} {estimated_value:,.0f}"
-)
-
-m2.metric(
-    "Total Investment",
-    f"{currency} {total_contributed:,.0f}"
-)
-
-m3.metric(
-    "Estimated Gain / Loss",
-    f"{currency} {estimated_growth:,.0f}"
-)
-
-
-# --------------------------------------------------
-# PORTFOLIO GROWTH CHART
-# --------------------------------------------------
-
-st.subheader("Portfolio Growth Projection")
-
-growth_fig = go.Figure()
-
-growth_fig.add_trace(
-
-    go.Scatter(
-
-        x=projection["Year"],
-
-        y=projection["Portfolio Value"],
-
-        mode="lines",
-
-        name="Projected Portfolio Value",
-
-        line=dict(width=3),
-
-        fill="tozeroy"
-
-    )
-
-)
-
-
-growth_fig.add_hline(
-
-    y=total_contributed,
-
-    line_dash="dash",
-
-    annotation_text="Total Contributions"
-
-)
-
-
-growth_fig.update_layout(
-
-    title="Hypothetical Investment Growth",
-
-    xaxis_title="Investment Period (Years)",
-
-    yaxis_title=f"Portfolio Value ({currency})",
-
-    paper_bgcolor="rgba(0,0,0,0)",
-
-    plot_bgcolor="rgba(0,0,0,0)",
-
-    font_color="white"
-
-)
-
-
-st.plotly_chart(
-    growth_fig,
-    use_container_width=True
-)
-
-
 st.caption(
-    "Projections assume a constant annual return converted "
-    "to a monthly rate and contributions at month-end. "
-    "Fees, taxes, inflation, and market fluctuations are excluded."
+    "Disclaimer: UniPay is an educational prototype using fictional "
+    "student accounts and simulated balances. It is not a bank, does "
+    "not store real money, does not process actual payments and does "
+    "not provide financial advice. A real service would require "
+    "university agreements and an appropriately authorized "
+    "financial partner."
 )
-
-
-# --------------------------------------------------
-# RISK PROFILE INFORMATION
-# --------------------------------------------------
-
-with st.expander("Understand Your Risk Profile"):
-
-    st.write(
-        "BlueVest uses a simple questionnaire to "
-        "assign an illustrative investment profile."
-    )
-
-    st.write(
-        "A real suitability assessment should also "
-        "consider income, debt, emergency savings, "
-        "liquidity needs, investment knowledge, and "
-        "capacity for loss."
-    )
-
-    st.write(
-        f"Illustrative annual volatility assumption: "
-        f"{profile['volatility'] * 100:.1f}%"
-    )
-
-
-# --------------------------------------------------
-# DISCLAIMER
-# --------------------------------------------------
-
-with st.expander("Financial Disclaimer"):
-
-    st.markdown("""
-    - This application is an educational prototype.
-    - It does not provide regulated financial advice.
-    - It does not connect to brokerage accounts.
-    - It does not execute investment transactions.
-    - Historical or hypothetical returns do not guarantee future performance.
-    - Actual investment outcomes may differ significantly.
-    - Consult an appropriately licensed financial professional before making investment decisions.
-    """)
-
-
-# --------------------------------------------------
-# FOOTER
-# --------------------------------------------------
-
-st.markdown("---")
-
-st.markdown(
-    """
-    <center>
-        <p style="color:#d6eaff;">
-            BlueVest | Smart Investment Planning
-            <br>
-            Built with Python and Streamlit
-        </p>
-    </center>
-    """,
-    unsafe_allow_html=True
-)
-
