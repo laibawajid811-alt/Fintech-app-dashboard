@@ -6,6 +6,7 @@ from datetime import date
 
 # -------------------------------------------------
 # UniPay - Student Digital Wallet Prototype
+# Educational demonstration only. No real payments.
 # -------------------------------------------------
 
 st.set_page_config(
@@ -14,66 +15,319 @@ st.set_page_config(
     layout="wide"
 )
 
-# ---------------- BLUE DESIGN ----------------
+# ---------------- CUSTOM DESIGN ----------------
 
 st.markdown("""
 <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --navy: #102a43;
+    --blue: #2563eb;
+    --muted: #64748b;
+    --line: #e7edf5;
+}
+
+html, body, [class*="css"] {
+    font-family: 'DM Sans', sans-serif;
+}
+
 .stApp {
-    background: linear-gradient(135deg, #cce4ff 0%, #e8f3ff 50%, #b8d9ff 100%);
-    color: #102d50;
+    background: #f5f7fb;
+    color: #172b4d;
 }
 
 [data-testid="stHeader"] {
-    background: rgba(0, 60, 130, 0.08);
+    background: rgba(245,247,251,.92);
+}
+
+.block-container {
+    max-width: 1440px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
 }
 
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #073b78, #041f45);
+    background: #102a43;
+    border-right: 1px solid #1d3a56;
+}
+
+[data-testid="stSidebar"] > div:first-child {
+    padding: 1.5rem 1rem;
 }
 
 [data-testid="stSidebar"] * {
-    color: white !important;
+    color: #eaf1fb;
 }
 
-.brand {
-    color: #0755a5;
-    font-size: 2.6rem;
-    font-weight: 850;
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+    color: #aebfd2;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] label {
+    padding: .45rem .6rem;
+    border-radius: 9px;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
+    background: #1c3c5b;
+}
+
+.brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 3px;
+}
+
+.brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.brand-name {
+    color: #fff;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+}
+
+.sidebar-caption {
+    color: #9fb3c8;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    margin: 3px 0 22px 2px;
+}
+
+.topline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.eyebrow {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.page-title {
+    color: #102a43;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin: 2px 0 4px;
+}
+
+.page-subtitle {
+    color: #718096;
+    font-size: 14px;
+}
+
+.profile-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    border: 1px solid #e7edf5;
+    border-radius: 14px;
+    padding: 9px 14px;
+    box-shadow: 0 3px 12px rgba(16,42,67,.04);
+}
+
+.avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #1d4ed8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+}
+
+.profile-name {
+    color: #102a43;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.profile-id {
+    color: #8291a5;
+    font-size: 11px;
 }
 
 .wallet-card {
-    background: linear-gradient(125deg, #06366f, #0878d1);
-    color: white;
-    padding: 30px;
-    border-radius: 18px;
-    box-shadow: 0 8px 24px rgba(0, 55, 120, 0.18);
+    background: linear-gradient(
+        120deg,
+        #102a43 0%,
+        #174a7e 55%,
+        #2563eb 100%
+    );
+    color: #fff;
+    padding: 28px 30px;
+    border-radius: 22px;
+    min-height: 190px;
+    box-shadow: 0 14px 30px rgba(37,99,235,.16);
+    position: relative;
+    overflow: hidden;
 }
 
-.wallet-card h1,
-.wallet-card p,
-.wallet-card div {
-    color: white !important;
+.wallet-card:after {
+    content: '';
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 50%;
+    right: -65px;
+    top: -110px;
+    box-shadow:
+        0 0 0 28px rgba(255,255,255,.035),
+        0 0 0 58px rgba(255,255,255,.025);
 }
 
-div.stButton > button,
-div.stFormSubmitButton > button {
-    background-color: #0868bd;
-    color: white;
-    border-radius: 9px;
-    border: none;
+.wallet-label {
+    color: #c6d8ee;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
 }
 
-div.stButton > button:hover,
-div.stFormSubmitButton > button:hover {
-    background-color: #034b91;
-    color: white;
+.wallet-amount {
+    color: #fff;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin: 12px 0 16px;
+}
+
+.wallet-meta {
+    color: #d4e2f2;
+    font-size: 12px;
+}
+
+.wallet-chip {
+    display: inline-block;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 8px;
+    padding: 5px 9px;
+    color: #fff;
+    font-size: 10px;
+    letter-spacing: 1px;
+    margin-top: 8px;
+}
+
+.section-heading {
+    color: #102a43;
+    font-size: 17px;
+    font-weight: 800;
+    margin: 12px 0 10px;
 }
 
 [data-testid="stMetric"] {
-    background: rgba(255,255,255,0.75);
-    border: 1px solid rgba(8,104,189,0.15);
-    padding: 14px;
+    background: #fff;
+    border: 1px solid #e7edf5;
+    border-radius: 16px;
+    padding: 17px 18px;
+    box-shadow: 0 4px 14px rgba(16,42,67,.035);
+}
+
+[data-testid="stMetricLabel"] {
+    color: #718096 !important;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+[data-testid="stMetricValue"] {
+    color: #102a43 !important;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+[data-testid="stMetricDelta"] {
+    font-size: 11px;
+}
+
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background: #fff;
+    border: 1px solid #e7edf5;
+    border-radius: 17px;
+    padding: 18px;
+    box-shadow: 0 4px 14px rgba(16,42,67,.035);
+}
+
+.stButton > button,
+.stFormSubmitButton > button,
+[data-testid="stDownloadButton"] button {
+    background: #2563eb;
+    color: #fff;
+    border: 0;
+    border-radius: 10px;
+    padding: .55rem 1rem;
+    font-weight: 700;
+    min-height: 42px;
+}
+
+.stButton > button:hover,
+.stFormSubmitButton > button:hover,
+[data-testid="stDownloadButton"] button:hover {
+    background: #1d4ed8;
+    color: #fff;
+    border: 0;
+}
+
+.stTextInput input,
+.stNumberInput input,
+.stSelectbox div[data-baseweb="select"] {
+    border-radius: 10px;
+}
+
+[data-testid="stDataFrame"] {
+    border: 1px solid #e7edf5;
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+hr {
+    border-color: #e7edf5;
+}
+
+.stAlert {
     border-radius: 12px;
+}
+
+footer {
+    visibility: hidden;
+}
+
+@media (max-width: 800px) {
+    .page-title {
+        font-size: 24px;
+    }
+
+    .topline {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .wallet-amount {
+        font-size: 28px;
+    }
 }
 </style>
 """, unsafe_allow_html=True)
@@ -162,11 +416,14 @@ def initial_transactions():
 # ---------------- SESSION STATE ----------------
 
 if "balances" not in st.session_state:
+
     st.session_state.balances = {
         sid: info["balance"]
         for sid, info in STUDENTS.items()
     }
+
 else:
+
     for sid, info in STUDENTS.items():
         st.session_state.balances.setdefault(
             sid, info["balance"]
@@ -179,8 +436,11 @@ else:
 
 
 if "transactions" not in st.session_state:
+
     st.session_state.transactions = initial_transactions()
+
 else:
+
     txns = st.session_state.transactions.copy()
 
     if "Student ID" in txns.columns:
@@ -203,6 +463,7 @@ if "txn_counter" not in st.session_state:
 
 
 if "budgets" not in st.session_state:
+
     st.session_state.budgets = {
         "Food": 5000,
         "Books & Stationery": 3000,
@@ -230,7 +491,6 @@ def add_transaction(
     sid = student_id or st.session_state.active_student
 
     txn_id = f"UP{st.session_state.txn_counter}"
-
     st.session_state.txn_counter += 1
 
     new_row = pd.DataFrame([{
@@ -272,21 +532,32 @@ student_txns["Date"] = pd.to_datetime(
 
 with st.sidebar:
 
-    st.markdown("## 💳 UniPay")
-
-    st.caption("SMART PAYMENTS FOR STUDENT LIFE")
+    st.markdown(
+        '<div class="brand-lockup">'
+        '<div class="brand-mark">U</div>'
+        '<div class="brand-name">UniPay</div>'
+        '</div>'
+        '<div class="sidebar-caption">'
+        'SMART PAYMENTS FOR STUDENT LIFE'
+        '</div>',
+        unsafe_allow_html=True
+    )
 
     st.divider()
 
-    st.markdown("**Demo Student Account**")
+    st.markdown("**ACCOUNT PROFILE**")
 
     student_ids = list(STUDENTS.keys())
 
+    if st.session_state.get("student_selector") not in student_ids:
+        st.session_state.pop("student_selector", None)
+
     selected_id = st.selectbox(
-        "Select Student",
+        "Select student",
         student_ids,
-        format_func=lambda x:
-        f"{STUDENTS[x]['name']} ({x})",
+        format_func=lambda x: (
+            f"{STUDENTS[x]['name']} ({x})"
+        ),
         index=student_ids.index(active_id),
         key="student_selector"
     )
@@ -312,26 +583,97 @@ with st.sidebar:
     )
 
     st.divider()
-
-    st.caption("University of Central Punjab")
-
-    st.caption("Educational Prototype | Demo Data")
+    st.caption("UNIVERSITY OF CENTRAL PUNJAB")
+    st.caption("Demo environment · Simulated funds")
 
 
-# ---------------- HEADER ----------------
+# ---------------- PAGE HEADER ----------------
+
+page_descriptions = {
+
+    "Dashboard": (
+        "OVERVIEW",
+        "Your campus money, at a glance."
+    ),
+
+    "My Wallet": (
+        "WALLET",
+        "Manage your balance and add funds."
+    ),
+
+    "Send Money": (
+        "TRANSFERS",
+        "Send money to another UniPay student."
+    ),
+
+    "Campus Payments": (
+        "CAMPUS",
+        "Pay participating campus merchants."
+    ),
+
+    "University Fees": (
+        "UNIVERSITY",
+        "Manage your university fee payments."
+    ),
+
+    "Transactions": (
+        "ACTIVITY",
+        "Review and search your payment history."
+    ),
+
+    "Analytics": (
+        "INSIGHTS",
+        "Understand your spending and budgets."
+    ),
+
+    "Revenue Simulation": (
+        "BUSINESS MODEL",
+        "Explore UniPay's potential revenue."
+    )
+}
+
+
+page_kicker, page_description = page_descriptions[page]
+
+initials = "".join(
+    part[0] for part in student["name"].split()[:2]
+).upper()
+
 
 st.markdown(
-    '<p class="brand">UniPay</p>',
+    f"""
+    <div class="topline">
+
+        <div>
+            <div class="eyebrow">{page_kicker}</div>
+
+            <div class="page-title">{page}</div>
+
+            <div class="page-subtitle">
+                {page_description}
+            </div>
+        </div>
+
+        <div class="profile-pill">
+
+            <div class="avatar">{initials}</div>
+
+            <div>
+                <div class="profile-name">
+                    {student['name']}
+                </div>
+
+                <div class="profile-id">
+                    {active_id}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+    """,
     unsafe_allow_html=True
 )
-
-st.markdown("Smart Payments for Student Life.")
-
-st.caption(
-    f"University of Central Punjab | Student ID: {active_id}"
-)
-
-st.divider()
 
 
 # =================================================
@@ -340,13 +682,18 @@ st.divider()
 
 if page == "Dashboard":
 
-    st.subheader(
-        f"Welcome, {student['name'].split()[0]} 👋"
+    st.markdown(
+        f"### Good to see you, {student['name'].split()[0]} 👋"
     )
 
-    st.write("Here is your student wallet overview.")
+    st.markdown(
+        "<div class='page-subtitle'>"
+        "Here's what's happening with your UniPay account today."
+        "</div>",
+        unsafe_allow_html=True
+    )
 
-    c1, c2, c3 = st.columns(3)
+    st.write("")
 
     total_spent = abs(
         student_txns.loc[
@@ -355,28 +702,69 @@ if page == "Dashboard":
         ].sum()
     )
 
-    c1.metric("Available Balance", money(balance))
+    total_received = student_txns.loc[
+        student_txns["Amount"] > 0,
+        "Amount"
+    ].sum()
 
-    c2.metric("Recorded Spending", money(total_spent))
+    m1, m2, m3 = st.columns(3)
 
-    c3.metric("Transactions", len(student_txns))
+    m1.metric(
+        "Available balance",
+        money(balance)
+    )
+
+    m2.metric(
+        "Total spending",
+        money(total_spent)
+    )
+
+    m3.metric(
+        "Total transactions",
+        len(student_txns)
+    )
+
+    st.write("")
 
     st.markdown(
         f"""
         <div class="wallet-card">
-            <div>AVAILABLE WALLET BALANCE</div>
-            <h1>{money(balance)}</h1>
-            <p>{student['name']} | {active_id}</p>
+
+            <div class="wallet-label">
+                AVAILABLE WALLET BALANCE
+            </div>
+
+            <div class="wallet-amount">
+                {money(balance)}
+            </div>
+
+            <div class="wallet-meta">
+                {student['name']} &nbsp; · &nbsp;
+                {student['program']}
+            </div>
+
+            <div class="wallet-chip">
+                UNIPAY STUDENT WALLET
+            </div>
+
         </div>
         """,
         unsafe_allow_html=True
     )
 
-    left, right = st.columns([1.4, 1])
+    st.write("")
+
+    left, right = st.columns(
+        [1.45, 1],
+        gap="large"
+    )
 
     with left:
 
-        st.subheader("Recent Transactions")
+        st.markdown(
+            '<div class="section-heading">Recent activity</div>',
+            unsafe_allow_html=True
+        )
 
         if student_txns.empty:
 
@@ -384,23 +772,35 @@ if page == "Dashboard":
 
         else:
 
+            recent = student_txns[
+                [
+                    "Date",
+                    "Description",
+                    "Type",
+                    "Amount",
+                    "Status"
+                ]
+            ].head(6).copy()
+
+            recent["Amount"] = recent["Amount"].apply(
+                lambda x:
+                f"+ {money(x)}"
+                if x > 0
+                else f"− {money(abs(x))}"
+            )
+
             st.dataframe(
-                student_txns[
-                    [
-                        "Date",
-                        "Description",
-                        "Type",
-                        "Amount",
-                        "Status"
-                    ]
-                ].head(6),
+                recent,
                 use_container_width=True,
                 hide_index=True
             )
 
     with right:
 
-        st.subheader("Spending by Category")
+        st.markdown(
+            '<div class="section-heading">Spending breakdown</div>',
+            unsafe_allow_html=True
+        )
 
         spending = student_txns[
             student_txns["Amount"] < 0
@@ -408,7 +808,10 @@ if page == "Dashboard":
 
         if spending.empty:
 
-            st.info("Your spending chart will appear here.")
+            st.info(
+                "Your spending chart will appear here "
+                "after your first payment."
+            )
 
         else:
 
@@ -423,12 +826,31 @@ if page == "Dashboard":
                 chart,
                 names="Category",
                 values="Spent",
-                hole=0.55
+                hole=0.68,
+                color_discrete_sequence=[
+                    "#2563eb",
+                    "#60a5fa",
+                    "#93c5fd",
+                    "#1e40af",
+                    "#bfdbfe"
+                ]
+            )
+
+            fig.update_layout(
+                margin=dict(t=8, b=8, l=8, r=8),
+                showlegend=True,
+                legend=dict(
+                    orientation="h",
+                    y=-0.12
+                ),
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="rgba(0,0,0,0)"
             )
 
             st.plotly_chart(
                 fig,
-                use_container_width=True
+                use_container_width=True,
+                config={"displayModeBar": False}
             )
 
 
@@ -438,13 +860,29 @@ if page == "Dashboard":
 
 elif page == "My Wallet":
 
-    st.subheader("My Wallet")
+    st.markdown(
+        '<div class="wallet-card">'
+        '<div class="wallet-label">CURRENT WALLET BALANCE</div>'
+        f'<div class="wallet-amount">{money(balance)}</div>'
+        f'<div class="wallet-meta">{student["name"]} · {active_id}</div>'
+        '</div>',
+        unsafe_allow_html=True
+    )
 
-    st.metric("Available Balance", money(balance))
+    st.write("")
+
+    st.markdown(
+        '<div class="section-heading">'
+        'Add money to your wallet'
+        '</div>',
+        unsafe_allow_html=True
+    )
 
     st.markdown("### Add Money")
 
-    st.write("Simulate adding funds to your UniPay wallet.")
+    st.write(
+        "Simulate adding funds to your UniPay wallet."
+    )
 
     with st.form("topup_form"):
 
@@ -470,7 +908,9 @@ elif page == "My Wallet":
 
         if amount <= 0:
 
-            st.error("Enter an amount greater than zero.")
+            st.error(
+                "Enter an amount greater than zero."
+            )
 
         else:
 
@@ -501,12 +941,20 @@ elif page == "My Wallet":
 
 elif page == "Send Money":
 
-    st.subheader("Send Money")
+    st.markdown(
+        "<div class='section-heading'>"
+        "Make a student-to-student transfer"
+        "</div>",
+        unsafe_allow_html=True
+    )
 
-    st.write("Transfer simulated funds to another UniPay student.")
+    st.write(
+        "Transfer simulated funds to another UniPay student."
+    )
 
     recipients = [
-        sid for sid in STUDENTS if sid != active_id
+        sid for sid in STUDENTS
+        if sid != active_id
     ]
 
     with st.form("transfer_form"):
@@ -531,7 +979,9 @@ elif page == "Send Money":
             placeholder="e.g. Lunch contribution"
         )
 
-        submitted = st.form_submit_button("Confirm Transfer")
+        submitted = st.form_submit_button(
+            "Confirm Transfer"
+        )
 
     if submitted:
 
@@ -578,7 +1028,10 @@ elif page == "Send Money":
 
             st.rerun()
 
-    st.metric("Your Current Balance", money(balance))
+    st.metric(
+        "Your Current Balance",
+        money(balance)
+    )
 
 
 # =================================================
@@ -587,7 +1040,10 @@ elif page == "Send Money":
 
 elif page == "Campus Payments":
 
-    st.subheader("Campus Payments")
+    st.markdown(
+        "<div class='section-heading'>Pay at campus</div>",
+        unsafe_allow_html=True
+    )
 
     st.write(
         "Make a simulated payment to a participating "
@@ -601,13 +1057,17 @@ elif page == "Campus Payments":
             list(MERCHANTS.keys())
         )
 
-        st.markdown("**Merchant Payment Method: QR Code**")
+        st.markdown(
+            "**Merchant Payment Method: QR Code**"
+        )
 
         st.image(
             "https://api.qrserver.com/v1/create-qr-code/"
             "?size=150x150&data=UNIPAY-UCP-DEMO-MERCHANT",
             width=150,
-            caption="Demo QR Code - Not connected to a payment network"
+            caption=(
+                "Demo QR Code - Not connected to a payment network"
+            )
         )
 
         amount = st.number_input(
@@ -618,7 +1078,9 @@ elif page == "Campus Payments":
             step=10.0
         )
 
-        submitted = st.form_submit_button("Pay Merchant")
+        submitted = st.form_submit_button(
+            "Pay Merchant"
+        )
 
     if submitted:
 
@@ -645,14 +1107,14 @@ elif page == "Campus Payments":
 
             st.success(
                 f"Payment of {money(amount)} to {merchant} "
-                "(simulation)."
+                "completed (simulation)."
             )
 
             st.rerun()
 
     st.caption(
-        "Real merchant QR payments would require an authorized "
-        "payment partner."
+        "Real merchant QR payments would require an "
+        "authorized payment partner."
     )
 
 
@@ -662,9 +1124,16 @@ elif page == "Campus Payments":
 
 elif page == "University Fees":
 
-    st.subheader("University Fee Payments")
+    st.markdown(
+        "<div class='section-heading'>"
+        "Pay university charges"
+        "</div>",
+        unsafe_allow_html=True
+    )
 
-    st.write("Simulate payment of selected university charges.")
+    st.write(
+        "Simulate payment of selected university charges."
+    )
 
     with st.form("fee_form"):
 
@@ -692,13 +1161,17 @@ elif page == "University Fees":
             placeholder="e.g. UCP-FEE-001"
         )
 
-        submitted = st.form_submit_button("Pay University Fee")
+        submitted = st.form_submit_button(
+            "Pay University Fee"
+        )
 
     if submitted:
 
         if not reference.strip():
 
-            st.error("Enter a fee voucher or reference number.")
+            st.error(
+                "Enter a fee voucher or reference number."
+            )
 
         elif fee_amount > st.session_state.balances[active_id]:
 
@@ -729,7 +1202,12 @@ elif page == "University Fees":
 
 elif page == "Transactions":
 
-    st.subheader("Transaction History")
+    st.markdown(
+        "<div class='section-heading'>"
+        "Your transaction history"
+        "</div>",
+        unsafe_allow_html=True
+    )
 
     if student_txns.empty:
 
@@ -748,7 +1226,9 @@ elif page == "Transactions":
             types
         )
 
-        search = f2.text_input("Search Description")
+        search = f2.text_input(
+            "Search Description"
+        )
 
         filtered = student_txns.copy()
 
@@ -784,7 +1264,9 @@ elif page == "Transactions":
             hide_index=True
         )
 
-        csv = filtered.to_csv(index=False).encode("utf-8")
+        csv = filtered.to_csv(
+            index=False
+        ).encode("utf-8")
 
         st.download_button(
             "Download Transaction History (CSV)",
@@ -800,7 +1282,12 @@ elif page == "Transactions":
 
 elif page == "Analytics":
 
-    st.subheader("Spending Analytics")
+    st.markdown(
+        "<div class='section-heading'>"
+        "Your spending insights"
+        "</div>",
+        unsafe_allow_html=True
+    )
 
     spending = student_txns[
         student_txns["Amount"] < 0
@@ -838,7 +1325,9 @@ elif page == "Analytics":
             fig.update_layout(
                 showlegend=False,
                 yaxis_title="Amount (PKR)",
-                xaxis_title=""
+                xaxis_title="",
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="rgba(0,0,0,0)"
             )
 
             st.plotly_chart(
@@ -865,13 +1354,15 @@ elif page == "Analytics":
                 )
 
                 st.progress(
-                    min(spent / budget, 1.0) if budget else 0.0
+                    min(spent / budget, 1.0)
+                    if budget else 0.0
                 )
 
                 if spent > budget:
 
                     st.warning(
-                        f"You have exceeded your {category.lower()} budget."
+                        f"You have exceeded your "
+                        f"{category.lower()} budget."
                     )
 
         st.markdown("### Set Your Monthly Budgets")
@@ -899,7 +1390,9 @@ elif page == "Analytics":
                         key=f"budget_{category}"
                     )
 
-            saved = st.form_submit_button("Save Budgets")
+            saved = st.form_submit_button(
+                "Save Budgets"
+            )
 
         if saved:
 
@@ -916,7 +1409,12 @@ elif page == "Analytics":
 
 elif page == "Revenue Simulation":
 
-    st.subheader("UniPay Revenue Simulation")
+    st.markdown(
+        "<div class='section-heading'>"
+        "Explore the UniPay business model"
+        "</div>",
+        unsafe_allow_html=True
+    )
 
     st.write(
         "Explore how UniPay could earn revenue through "
@@ -981,18 +1479,22 @@ elif page == "Revenue Simulation":
         )
 
     volume = (
-        active_students *
-        transactions_per_student *
-        average_amount
+        active_students
+        * transactions_per_student
+        * average_amount
     )
 
     commission_revenue = (
         volume * commission_rate / 100
     )
 
-    total_revenue = commission_revenue + university_fee
+    total_revenue = (
+        commission_revenue + university_fee
+    )
 
-    operating_result = total_revenue - operating_cost
+    operating_result = (
+        total_revenue - operating_cost
+    )
 
     st.divider()
 
@@ -1016,7 +1518,11 @@ elif page == "Revenue Simulation":
     r4.metric(
         "Operating Result",
         money(operating_result),
-        delta="Surplus" if operating_result >= 0 else "Deficit"
+        delta=(
+            "Surplus"
+            if operating_result >= 0
+            else "Deficit"
+        )
     )
 
     revenue_df = pd.DataFrame({
@@ -1024,6 +1530,7 @@ elif page == "Revenue Simulation":
             "Merchant Commission",
             "University Service Fee"
         ],
+
         "Amount (PKR)": [
             commission_revenue,
             university_fee
@@ -1038,7 +1545,11 @@ elif page == "Revenue Simulation":
         color="Revenue Stream"
     )
 
-    fig.update_layout(showlegend=False)
+    fig.update_layout(
+        showlegend=False,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)"
+    )
 
     st.plotly_chart(
         fig,
@@ -1046,8 +1557,8 @@ elif page == "Revenue Simulation":
     )
 
     st.info(
-        "The simulation excludes taxes and payment-partner charges "
-        "not included in the operating-cost assumption."
+        "The simulation excludes taxes and payment-partner "
+        "charges not included in the operating-cost assumption."
     )
 
 
