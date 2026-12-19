@@ -1,34 +1,35 @@
-                "text/csv"
-            )
 
-    elif selected_page == "Platform Data":
-        hero("Platform data", "Explore the core data behind MealMint.")
-
-        tab1, tab2, tab3, tab4 = st.tabs([
-            "Restaurants", "Menu", "Wallets", "MealMint Flex"
-        ])
-
-        with tab1:
-            st.dataframe(query("SELECT * FROM restaurants"), use_container_width=True, hide_index=True)
-
-        with tab2:
-            st.dataframe(query("SELECT * FROM menu"), use_container_width=True, hide_index=True)
-
-        with tab3:
-            st.dataframe(query("SELECT * FROM wallets"), use_container_width=True, hide_index=True)
-
-        with tab4:
-            st.dataframe(query("SELECT * FROM flex_records"), use_container_width=True, hide_index=True)
+import streamlit as st
+import sqlite3
+import pandas as pd
+from datetime import datetime
+from pathlib import Path
 
 # =====================================================
-# FOOTER
+# PAGE CONFIGURATION
 # =====================================================
 
-st.markdown("---")
-st.markdown(
-    "<p style='text-align:center;color:#82928A;font-size:12px;'>"
-    "🥑 <b>MealMint</b> — Order Food. Pay Smart. Grow Together."
-    "<br>Academic prototype • All payments and financing features are simulated."
-    "</p>",
-    unsafe_allow_html=True
+st.set_page_config(
+    page_title="MealMint | Food Meets Finance",
+    page_icon="🥑",
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
+
+DB = "mealmint.db"
+
+# =====================================================
+# BRANDING & CUSTOM CSS
+# =====================================================
+
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'DM Sans', sans-serif;
+}
+
+.stApp {
+    background: #F5F8F5;
+    color: #173C36;
