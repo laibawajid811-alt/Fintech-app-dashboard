@@ -1,28 +1,34 @@
-# PortfolioGuard PK — Fintech Assignment 3
 
-## Overview
-PortfolioGuard PK is an educational fintech prototype based on the robo-advisory and wealth-tech model. It demonstrates sample portfolio allocation, illustrative return projections, risk analysis, market stress scenarios, and a subscription revenue simulation.
+# PortfolioGuard PK – WealthOS
 
-## Run locally
-1. Install Python 3.10 or newer.
-2. Open a terminal in this folder.
-3. Run: `pip install -r requirements.txt`
-4. Run: `streamlit run app.py`
+An educational robo-advisory and wealth-tech application built using Streamlit.
 
-## Deploy on Streamlit Community Cloud
-1. Create a public GitHub repository.
-2. Upload `app.py`, `requirements.txt`, and this `README.md`.
-3. Sign in to Streamlit Community Cloud using GitHub.
-4. Create a new app, select your repository and `app.py`, then deploy.
-5. Share the generated public app URL.
+## Features
 
-## Prototype features
-- At least three interactive inputs (budget, stock selection, risk profile, time horizon, allocation method).
-- Financial logic: weighted expected return, risk indicator, compound projection, and stress-test loss.
-- Revenue simulation: premium subscriber count, subscription price, operating costs, estimated surplus.
-- Visualization: portfolio allocation and stress-test/revenue charts.
-- Three sections using tabs: Portfolio Builder, Risk Analysis, Business Model.
-- Simulated sample data only; no real personal or sensitive information.
+- Investor risk profiling
+- Explainable robo-advisory strategies
+- Portfolio allocation and optimisation
+- Portfolio volatility and Sharpe ratio
+- Parametric Value at Risk
+- Market stress testing
+- Monte Carlo simulation
+- Goal-based wealth planning
+- SIP calculator
+- Inflation-adjusted projections
+- Portfolio rebalancing
+- Financial behaviour education
+- Subscription revenue and break-even simulator
+
+## Installation
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
 
 ## Disclaimer
-This is an educational prototype only. It uses fictional sample stock data and is not investment advice. It does not execute trades or connect to the Pakistan Stock Exchange or a broker. Real investment advisory, portfolio management, or trading services may require regulatory authorisation in Pakistan.
+
+This application uses fictional sample assets and illustrative financial assumptions.
+
+It does not execute trades, hold investor funds, or provide regulated
+personalised investment advice.
