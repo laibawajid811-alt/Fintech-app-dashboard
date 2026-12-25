@@ -4,20 +4,20 @@ import pandas as pd
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
-from datetime import datetime
 
 # =========================================================
-# PORTFOLIOGUARD PK | WEALTHOS
+# PAGE CONFIGURATION
 # =========================================================
 
 st.set_page_config(
     page_title="PortfolioGuard PK | WealthOS",
     page_icon="📈",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
 # =========================================================
-# DESIGN
+# DESIGN AND THEME
 # =========================================================
 
 st.markdown("""
@@ -25,81 +25,104 @@ st.markdown("""
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 
 html, body, [class*="css"] {
-    font-family: 'Manrope', sans-serif;
+    font-family: 'Manrope', sans-serif !important;
+    color: #111111 !important;
 }
 
 .stApp {
     background: #F4F7F5;
-    color: #173C36;
+    color: #111111 !important;
 }
 
+/* Main text */
+.stApp p,
+.stApp label,
+.stApp span,
+.stApp li,
+.stMarkdown,
+.stMarkdown p {
+    color: #111111;
+}
+
+/* Sidebar */
 [data-testid="stSidebar"] {
-    background: #173C36;
+    background: #FFFFFF !important;
+    border-right: 1px solid #DCE7E0;
 }
 
 [data-testid="stSidebar"] * {
-    color: #F5F8F5 !important;
+    color: #111111 !important;
 }
 
-h1, h2, h3 {
-    color: #173C36;
+[data-testid="stSidebar"] [data-testid="stRadio"] label {
+    font-weight: 700 !important;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+    color: #111111 !important;
     font-weight: 800 !important;
 }
 
+/* Hero */
 .hero {
-    background: linear-gradient(120deg, #173C36, #286B58);
-    padding: 30px;
+    background: linear-gradient(120deg, #DDF3E9, #BDE8D4);
+    padding: 32px;
     border-radius: 22px;
-    color: white;
-    margin-bottom: 20px;
+    margin-bottom: 25px;
+    border: 1px solid #C5E6D5;
 }
 
 .hero h1 {
-    color: white !important;
-    font-size: 36px;
+    color: #111111 !important;
+    font-size: 35px;
+    font-weight: 800;
 }
 
 .hero p {
-    color: #D5EEE4;
+    color: #111111 !important;
 }
 
-.metric {
-    background: white;
-    padding: 20px;
-    border-radius: 18px;
-    border: 1px solid #E1EBE5;
-    min-height: 125px;
-}
-
-.metric-label {
-    color: #75877D;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.metric-value {
-    color: #173C36;
-    font-size: 27px;
-    font-weight: 800;
-    margin-top: 8px;
-}
-
-.metric-note {
-    color: #28A879;
-    font-size: 12px;
-    margin-top: 5px;
-}
-
+/* Cards */
 .panel {
-    background: white;
-    border: 1px solid #E1EBE5;
+    background: #FFFFFF;
     padding: 22px;
     border-radius: 18px;
+    border: 1px solid #E1EBE5;
+    margin-bottom: 15px;
 }
 
+/* Metrics */
+[data-testid="stMetric"] {
+    background: #FFFFFF;
+    padding: 17px;
+    border-radius: 15px;
+    border: 1px solid #E1EBE5;
+}
+
+[data-testid="stMetricLabel"],
+[data-testid="stMetricValue"],
+[data-testid="stMetricDelta"] {
+    color: #111111 !important;
+}
+
+/* Inputs */
+.stTextInput input,
+.stNumberInput input,
+.stTextArea textarea {
+    color: #111111 !important;
+    background: #FFFFFF !important;
+}
+
+.stSelectbox div[data-baseweb="select"] *,
+.stMultiSelect div[data-baseweb="select"] * {
+    color: #111111 !important;
+}
+
+/* Buttons */
 div.stButton > button {
     background: #28A879;
-    color: white;
+    color: #FFFFFF !important;
     font-weight: 800;
     border-radius: 11px;
     border: none;
@@ -108,19 +131,33 @@ div.stButton > button {
 
 div.stButton > button:hover {
     background: #173C36;
-    color: white;
+    color: #FFFFFF !important;
 }
 
-div[data-testid="stMetric"] {
-    background: white;
-    padding: 15px;
-    border-radius: 14px;
-    border: 1px solid #E1EBE5;
+/* Tables */
+[data-testid="stDataFrame"],
+[data-testid="stTable"] {
+    color: #111111 !important;
 }
 
-.small {
-    color: #75877D;
-    font-size: 12px;
+/* Captions */
+[data-testid="stCaptionContainer"] {
+    color: #333333 !important;
+}
+
+/* Alerts */
+[data-testid="stAlert"] * {
+    color: #111111 !important;
+}
+
+/* Progress bar */
+.stProgress > div > div > div {
+    background-color: #28A879;
+}
+
+/* Chart text */
+.js-plotly-plot .plotly text {
+    fill: #111111 !important;
 }
 
 </style>
@@ -128,25 +165,24 @@ div[data-testid="stMetric"] {
 
 
 # =========================================================
-# SAMPLE ASSET UNIVERSE
+# ASSET UNIVERSE
 # =========================================================
 
 ASSETS = pd.DataFrame([
-    ["PSX Equity Basket", "Equity", 0.16, 0.30, 0.45, "Illustrative equity basket"],
-    ["Government Sukuk", "Fixed Income", 0.11, 0.08, 0.20, "Illustrative Sukuk exposure"],
-    ["Money Market Fund", "Money Market", 0.10, 0.035, 0.15, "Illustrative money market exposure"],
-    ["Gold", "Commodity", 0.12, 0.18, 0.25, "Illustrative gold exposure"],
-    ["Listed REIT Basket", "Real Estate", 0.13, 0.20, 0.30, "Illustrative REIT exposure"],
-    ["Islamic Equity Fund", "Equity", 0.15, 0.27, 0.43, "Illustrative Islamic equity exposure"],
-    ["Cash Reserve", "Cash", 0.08, 0.01, 0.05, "Illustrative cash allocation"]
+    ["PSX Equity Basket", "Equity", 0.16, 0.30, 0.45],
+    ["Government Sukuk", "Fixed Income", 0.11, 0.08, 0.20],
+    ["Money Market Fund", "Money Market", 0.10, 0.035, 0.15],
+    ["Gold", "Commodity", 0.12, 0.18, 0.25],
+    ["Listed REIT Basket", "Real Estate", 0.13, 0.20, 0.30],
+    ["Islamic Equity Fund", "Equity", 0.15, 0.27, 0.43],
+    ["Cash Reserve", "Cash", 0.08, 0.01, 0.05]
 ], columns=[
     "Asset", "Asset Class", "Expected Return",
-    "Volatility", "Risk Score", "Description"
+    "Volatility", "Risk Score"
 ])
 
 ASSET_NAMES = ASSETS["Asset"].tolist()
 
-# Correlation assumptions between the seven sample asset classes.
 CORR = np.array([
     [1.00, 0.15, 0.10, 0.05, 0.55, 0.90, 0.05],
     [0.15, 1.00, 0.65, 0.05, 0.10, 0.15, 0.40],
@@ -157,7 +193,14 @@ CORR = np.array([
     [0.05, 0.40, 0.70, 0.00, 0.05, 0.05, 1.00]
 ])
 
-RISK_FREE_RATE = 0.10  # Illustrative assumption, not a live rate.
+RISK_FREE_RATE = 0.10
+
+STRATEGIES = {
+    "Conservative": [10, 30, 30, 10, 5, 10, 5],
+    "Balanced": [30, 20, 15, 10, 10, 10, 5],
+    "Growth": [45, 10, 5, 10, 10, 15, 5],
+    "Shariah-conscious illustrative": [0, 35, 10, 20, 10, 20, 5]
+}
 
 
 # =========================================================
@@ -222,6 +265,7 @@ def portfolio_metrics(weights, capital):
     )
 
     annual_value = capital * (1 + expected_return)
+
     var_95 = 1.645 * volatility * capital
 
     return {
@@ -237,18 +281,21 @@ def portfolio_metrics(weights, capital):
 def monte_carlo(capital, annual_return, annual_volatility,
                 years, simulations=500):
 
-    np.random.seed(42)
+    rng = np.random.default_rng(42)
 
     months = years * 12
 
     monthly_return = annual_return / 12
     monthly_volatility = annual_volatility / np.sqrt(12)
 
-    random_returns = np.random.normal(
+    random_returns = rng.normal(
         monthly_return,
         monthly_volatility,
         size=(months, simulations)
     )
+
+    # Prevent impossible monthly losses below -100%.
+    random_returns = np.maximum(random_returns, -0.99)
 
     paths = capital * np.cumprod(1 + random_returns, axis=0)
 
@@ -260,8 +307,8 @@ def monte_carlo(capital, annual_return, annual_volatility,
     return paths
 
 
-def risk_assessment(horizon, loss_tolerance, experience,
-                    income_stability):
+def risk_assessment(horizon, loss_tolerance,
+                    experience, income_stability):
 
     score = 0
 
@@ -273,9 +320,7 @@ def risk_assessment(horizon, loss_tolerance, experience,
         score += 1
 
     score += loss_tolerance
-
     score += experience
-
     score += income_stability
 
     if score <= 5:
@@ -291,28 +336,86 @@ def risk_assessment(horizon, loss_tolerance, experience,
     return score, profile, strategy
 
 
-# =========================================================
-# STRATEGY ALLOCATIONS
-# =========================================================
+def allocation_dataframe(weights, capital):
+    df = ASSETS[["Asset", "Asset Class"]].copy()
+    df["Weight"] = np.array(weights) * 100
+    df["Investment"] = np.array(weights) * capital
+    return df
 
-STRATEGIES = {
-    "Conservative": [10, 30, 30, 10, 5, 10, 5],
-    "Balanced": [30, 20, 15, 10, 10, 10, 5],
-    "Growth": [45, 10, 5, 10, 10, 15, 5],
-    "Shariah-conscious illustrative": [0, 35, 10, 20, 10, 20, 5]
-}
+
+def show_portfolio_metrics(metrics):
+    a, b, c = st.columns(3)
+
+    a.metric(
+        "Expected annual return",
+        percentage(metrics["return"])
+    )
+
+    b.metric(
+        "Portfolio volatility",
+        percentage(metrics["volatility"])
+    )
+
+    c.metric(
+        "Sharpe ratio",
+        f"{metrics['sharpe']:.2f}"
+    )
+
+
+def show_allocation_chart(df, title):
+    fig = px.pie(
+        df,
+        values="Weight",
+        names="Asset",
+        hole=0.58,
+        title=title
+    )
+
+    fig.update_layout(
+        paper_bgcolor="white",
+        plot_bgcolor="white",
+        font_color="#111111"
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
+
 
 # =========================================================
-# SIDEBAR
+# SIDEBAR - NAVIGATION AND INVESTOR PROFILE
 # =========================================================
 
 with st.sidebar:
 
-    st.markdown("# 📈 PortfolioGuard")
+    st.markdown("# 📈 PortfolioGuard PK")
     st.caption("WEALTHOS | SMARTER WEALTH DECISIONS")
+
     st.markdown("---")
 
-    user = st.text_input("Investor name", "Investor")
+    st.markdown("### NAVIGATION")
+
+    page = st.radio(
+        "Choose a module",
+        [
+            "🏠 Wealth Dashboard",
+            "🧠 Robo-Advisor",
+            "📊 Portfolio Builder",
+            "⚡ Wealth Lab",
+            "🎯 Goal Planner",
+            "🔄 Rebalancer",
+            "💡 Wealth Coach",
+            "💼 Business Model"
+        ],
+        label_visibility="collapsed"
+    )
+
+    st.markdown("---")
+
+    st.markdown("### INVESTOR PROFILE")
+
+    user = st.text_input(
+        "Investor name",
+        "Investor"
+    )
 
     capital = st.number_input(
         "Investment capital (PKR)",
@@ -328,7 +431,7 @@ with st.sidebar:
     )
 
     loss_tolerance = st.slider(
-        "How comfortable are you with a temporary portfolio loss?",
+        "Comfort with temporary losses",
         1, 4, 2,
         help="1 = Very uncomfortable; 4 = Comfortable with large fluctuations."
     )
@@ -353,53 +456,52 @@ with st.sidebar:
     )
 
     st.markdown("---")
-    st.markdown("**YOUR RISK DNA**")
-    st.metric("Risk assessment score", f"{risk_score}/10")
+    st.markdown("### YOUR RISK DNA")
+
+    st.metric(
+        "Risk assessment score",
+        f"{risk_score}/10"
+    )
+
     st.success(risk_profile)
 
-    st.caption("Educational prototype. No live investments.")
+    st.caption(
+        "Educational prototype. No live investments."
+    )
 
 
 # =========================================================
-# HEADER
+# MAIN HEADER
 # =========================================================
 
 st.markdown(f"""
 <div class="hero">
-    <p>WELCOME TO PORTFOLIOGUARD WEALTHOS</p>
+    <p><b>PORTFOLIOGUARD WEALTHOS</b></p>
     <h1>Build wealth with greater awareness.</h1>
     <p>
-    Welcome, {user}. Understand your risk, explore portfolios,
-    and test your financial future.
+        Welcome, {user}. Understand your risk, explore portfolios,
+        and test your financial future.
     </p>
 </div>
 """, unsafe_allow_html=True)
 
 
 # =========================================================
-# NAVIGATION
-# =========================================================
-
-tabs = st.tabs([
-    "🏠 Wealth Dashboard",
-    "🧠 Robo-Advisor",
-    "📊 Portfolio Builder",
-    "⚡ Wealth Lab",
-    "🎯 Goal Planner",
-    "🔄 Rebalancer",
-    "💡 Wealth Coach",
-    "💼 Business Model"
-])
-
-
-# =========================================================
 # 1. WEALTH DASHBOARD
 # =========================================================
 
-with tabs[0]:
+if page == "🏠 Wealth Dashboard":
+
+    st.title("Wealth Dashboard")
+
+    st.write(
+        "Your personalised overview of investment capital, "
+        "risk, projected growth and portfolio allocation."
+    )
 
     weights = np.array(
-        STRATEGIES[suggested_strategy], dtype=float
+        STRATEGIES[suggested_strategy],
+        dtype=float
     ) / 100
 
     metrics = portfolio_metrics(weights, capital)
@@ -411,49 +513,44 @@ with tabs[0]:
     )
 
     real_value = inflation_adjusted(
-        projected, 0.08, horizon
+        projected,
+        0.08,
+        horizon
     )
 
     c1, c2, c3, c4 = st.columns(4)
 
-    with c1:
-        st.metric("Starting capital", money(capital))
+    c1.metric(
+        "Starting capital",
+        money(capital)
+    )
 
-    with c2:
-        st.metric("Illustrative annual return",
-                  percentage(metrics["return"]))
+    c2.metric(
+        "Illustrative annual return",
+        percentage(metrics["return"])
+    )
 
-    with c3:
-        st.metric("Portfolio volatility",
-                  percentage(metrics["volatility"]))
+    c3.metric(
+        "Portfolio volatility",
+        percentage(metrics["volatility"])
+    )
 
-    with c4:
-        st.metric("Projected value",
-                  money(projected))
+    c4.metric(
+        "Projected value",
+        money(projected)
+    )
 
     st.markdown("### Your wealth overview")
 
     col1, col2 = st.columns([1.2, 1])
 
+    allocation = allocation_dataframe(weights, capital)
+
     with col1:
-        allocation = ASSETS[["Asset", "Asset Class"]].copy()
-        allocation["Weight"] = weights * 100
-        allocation["Amount"] = weights * capital
-
-        fig = px.pie(
+        show_allocation_chart(
             allocation,
-            values="Weight",
-            names="Asset",
-            hole=0.62,
-            title="Suggested portfolio allocation"
+            "Suggested portfolio allocation"
         )
-
-        fig.update_layout(
-            paper_bgcolor="white",
-            plot_bgcolor="white"
-        )
-
-        st.plotly_chart(fig, use_container_width=True)
 
     with col2:
         st.markdown("#### Portfolio snapshot")
@@ -474,8 +571,7 @@ with tabs[0]:
         )
 
         st.caption(
-            "VaR is a simplified parametric estimate, "
-            "not a maximum possible loss."
+            "VaR is a simplified estimate, not a maximum possible loss."
         )
 
     st.markdown("### Portfolio allocation")
@@ -484,13 +580,18 @@ with tabs[0]:
     display["Weight"] = display["Weight"].map(
         lambda x: f"{x:.1f}%"
     )
-    display["Amount"] = display["Amount"].map(money)
+    display["Investment"] = display["Investment"].map(money)
 
-    st.dataframe(display, use_container_width=True, hide_index=True)
+    st.dataframe(
+        display,
+        use_container_width=True,
+        hide_index=True
+    )
 
     st.markdown("### Wealth projection")
 
     years_list = list(range(horizon + 1))
+
     values = [
         capital * ((1 + metrics["return"]) ** y)
         for y in years_list
@@ -509,6 +610,12 @@ with tabs[0]:
         title="Illustrative portfolio growth"
     )
 
+    fig.update_layout(
+        paper_bgcolor="white",
+        plot_bgcolor="white",
+        font_color="#111111"
+    )
+
     st.plotly_chart(fig, use_container_width=True)
 
     st.caption(
@@ -521,18 +628,18 @@ with tabs[0]:
 # 2. ROBO-ADVISOR
 # =========================================================
 
-with tabs[1]:
+elif page == "🧠 Robo-Advisor":
 
-    st.markdown("## Your explainable robo-advisor")
+    st.title("Your Explainable Robo-Advisor")
 
     st.write(
-        "PortfolioGuard uses your risk assessment and investment "
-        "horizon to suggest an illustrative portfolio strategy."
+        "Explore investment strategies based on your risk profile "
+        "and investment horizon."
     )
 
     st.info(
         f"Your assessed profile is **{risk_profile}**. "
-        f"The corresponding starting strategy is **{suggested_strategy}**."
+        f"Your suggested starting strategy is **{suggested_strategy}**."
     )
 
     chosen_strategy = st.selectbox(
@@ -542,21 +649,13 @@ with tabs[1]:
     )
 
     weights = np.array(
-        STRATEGIES[chosen_strategy], dtype=float
+        STRATEGIES[chosen_strategy],
+        dtype=float
     ) / 100
 
     metrics = portfolio_metrics(weights, capital)
 
-    a, b, c = st.columns(3)
-
-    a.metric("Expected annual return",
-             percentage(metrics["return"]))
-
-    b.metric("Estimated volatility",
-             percentage(metrics["volatility"]))
-
-    c.metric("Sharpe ratio",
-             f"{metrics['sharpe']:.2f}")
+    show_portfolio_metrics(metrics)
 
     strategy_df = ASSETS[["Asset", "Asset Class"]].copy()
     strategy_df["Allocation"] = weights * 100
@@ -569,40 +668,42 @@ with tabs[1]:
         title=f"{chosen_strategy} strategy"
     )
 
+    fig.update_layout(
+        paper_bgcolor="white",
+        plot_bgcolor="white",
+        font_color="#111111"
+    )
+
     st.plotly_chart(fig, use_container_width=True)
 
     st.markdown("### Why this strategy?")
 
-    if chosen_strategy == "Conservative":
-        st.write(
+    explanations = {
+        "Conservative": (
             "This illustrative strategy has a larger allocation "
             "to lower-volatility asset classes. Its purpose is to "
             "demonstrate capital preservation and lower fluctuations, "
             "not guarantee protection against losses."
-        )
-
-    elif chosen_strategy == "Balanced":
-        st.write(
+        ),
+        "Balanced": (
             "This strategy combines growth-oriented assets with "
             "fixed-income and money-market exposure. It demonstrates "
             "a balance between potential growth and portfolio risk."
-        )
-
-    elif chosen_strategy == "Growth":
-        st.write(
+        ),
+        "Growth": (
             "This strategy allocates more to equities and other "
             "growth-oriented assets. It may experience greater "
-            "fluctuations and is used here to illustrate a longer-term "
-            "growth approach."
-        )
-
-    else:
-        st.write(
+            "fluctuations and demonstrates a longer-term growth approach."
+        ),
+        "Shariah-conscious illustrative": (
             "This educational allocation uses illustrative assets "
             "intended to represent a Shariah-conscious approach. "
             "Actual asset screening and compliance must be verified "
             "by qualified sources before investment."
         )
+    }
+
+    st.write(explanations[chosen_strategy])
 
     st.markdown("### Strategy comparison")
 
@@ -634,13 +735,13 @@ with tabs[1]:
 # 3. PORTFOLIO BUILDER
 # =========================================================
 
-with tabs[2]:
+elif page == "📊 Portfolio Builder":
 
-    st.markdown("## Build your own portfolio")
+    st.title("Build Your Own Portfolio")
 
     st.write(
-        "Choose an allocation strategy and customise the weight "
-        "assigned to each sample asset."
+        "Create and customise an investment portfolio "
+        "by choosing the percentage allocated to each asset."
     )
 
     starting_strategy = st.selectbox(
@@ -649,6 +750,8 @@ with tabs[2]:
     )
 
     defaults = STRATEGIES[starting_strategy]
+
+    st.markdown("### Set your asset allocation")
 
     weights_input = []
 
@@ -671,7 +774,10 @@ with tabs[2]:
 
     total_weight = sum(weights_input)
 
-    st.metric("Total allocation", f"{total_weight}%")
+    st.metric(
+        "Total allocation",
+        f"{total_weight}%"
+    )
 
     if total_weight != 100:
 
@@ -686,42 +792,28 @@ with tabs[2]:
 
         metrics = portfolio_metrics(weights, capital)
 
-        a, b, c = st.columns(3)
+        show_portfolio_metrics(metrics)
 
-        a.metric(
-            "Expected return",
-            percentage(metrics["return"])
+        portfolio_df = allocation_dataframe(weights, capital)
+
+        st.markdown("### Your portfolio breakdown")
+
+        display = portfolio_df.copy()
+        display["Weight"] = display["Weight"].map(
+            lambda x: f"{x:.1f}%"
         )
-
-        b.metric(
-            "Portfolio volatility",
-            percentage(metrics["volatility"])
-        )
-
-        c.metric(
-            "Sharpe ratio",
-            f"{metrics['sharpe']:.2f}"
-        )
-
-        portfolio_df = ASSETS[["Asset", "Asset Class"]].copy()
-        portfolio_df["Weight"] = weights * 100
-        portfolio_df["Investment"] = weights * capital
+        display["Investment"] = display["Investment"].map(money)
 
         st.dataframe(
-            portfolio_df,
+            display,
             use_container_width=True,
             hide_index=True
         )
 
-        fig = px.pie(
+        show_allocation_chart(
             portfolio_df,
-            values="Weight",
-            names="Asset",
-            hole=0.55,
-            title="Your custom allocation"
+            "Your custom allocation"
         )
-
-        st.plotly_chart(fig, use_container_width=True)
 
         csv = portfolio_df.to_csv(index=False).encode("utf-8")
 
@@ -737,9 +829,9 @@ with tabs[2]:
 # 4. WEALTH LAB
 # =========================================================
 
-with tabs[3]:
+elif page == "⚡ Wealth Lab":
 
-    st.markdown("## Wealth Intelligence Lab")
+    st.title("Wealth Intelligence Lab")
 
     strategy = st.selectbox(
         "Choose a portfolio for testing",
@@ -748,19 +840,32 @@ with tabs[3]:
     )
 
     weights = np.array(
-        STRATEGIES[strategy], dtype=float
+        STRATEGIES[strategy],
+        dtype=float
     ) / 100
 
     metrics = portfolio_metrics(weights, capital)
 
-    st.markdown("### A. Market stress testing")
+    # MARKET STRESS TESTING
+
+    st.markdown("### A. Market Stress Testing")
 
     scenarios = {
-        "Equity market correction": [-0.30, 0.02, 0.01, 0.05, -0.10, -0.28, 0.00],
-        "Severe market crash": [-0.45, 0.01, 0.01, 0.10, -0.20, -0.42, 0.00],
-        "Inflation shock": [-0.12, -0.05, -0.03, 0.12, -0.08, -0.10, 0.00],
-        "Interest rate shock": [-0.12, -0.08, -0.03, 0.00, -0.10, -0.11, 0.00],
-        "Currency depreciation shock": [-0.05, 0.00, 0.00, 0.08, 0.00, -0.04, 0.00]
+        "Equity market correction": [
+            -0.30, 0.02, 0.01, 0.05, -0.10, -0.28, 0.00
+        ],
+        "Severe market crash": [
+            -0.45, 0.01, 0.01, 0.10, -0.20, -0.42, 0.00
+        ],
+        "Inflation shock": [
+            -0.12, -0.05, -0.03, 0.12, -0.08, -0.10, 0.00
+        ],
+        "Interest rate shock": [
+            -0.12, -0.08, -0.03, 0.00, -0.10, -0.11, 0.00
+        ],
+        "Currency depreciation shock": [
+            -0.05, 0.00, 0.00, 0.08, 0.00, -0.04, 0.00
+        ]
     }
 
     selected_scenario = st.selectbox(
@@ -795,8 +900,10 @@ with tabs[3]:
         "These are hypothetical shocks, not forecasts of market behaviour."
     )
 
+    # MONTE CARLO SIMULATION
+
     st.markdown("---")
-    st.markdown("### B. Monte Carlo simulation")
+    st.markdown("### B. Monte Carlo Simulation")
 
     years = st.slider(
         "Simulation period",
@@ -816,13 +923,6 @@ with tabs[3]:
     high_path = np.percentile(paths, 95, axis=1)
 
     month = np.arange(years * 12 + 1)
-
-    simulation_df = pd.DataFrame({
-        "Month": month,
-        "Median": median_path,
-        "5th percentile": low_path,
-        "95th percentile": high_path
-    })
 
     fig = go.Figure()
 
@@ -852,24 +952,29 @@ with tabs[3]:
     fig.update_layout(
         title="Monte Carlo portfolio outcomes",
         xaxis_title="Months",
-        yaxis_title="Portfolio value (PKR)"
+        yaxis_title="Portfolio value (PKR)",
+        paper_bgcolor="white",
+        plot_bgcolor="white",
+        font_color="#111111"
     )
 
     st.plotly_chart(fig, use_container_width=True)
 
     final_values = paths[-1]
 
-    st.metric(
+    a, b, c = st.columns(3)
+
+    a.metric(
         "Median simulated final value",
         money(np.median(final_values))
     )
 
-    st.metric(
+    b.metric(
         "5th percentile final value",
         money(np.percentile(final_values, 5))
     )
 
-    st.metric(
+    c.metric(
         "95th percentile final value",
         money(np.percentile(final_values, 95))
     )
@@ -880,22 +985,14 @@ with tabs[3]:
         "It does not model all real-world market behaviour."
     )
 
+    # RISK ANALYTICS
+
     st.markdown("---")
-    st.markdown("### C. Risk analytics")
+    st.markdown("### C. Risk Analytics")
 
-    a, b, c = st.columns(3)
+    show_portfolio_metrics(metrics)
 
-    a.metric(
-        "Annualised volatility",
-        percentage(metrics["volatility"])
-    )
-
-    b.metric(
-        "Sharpe ratio",
-        f"{metrics['sharpe']:.2f}"
-    )
-
-    c.metric(
+    st.metric(
         "Parametric 95% VaR",
         money(metrics["var"])
     )
@@ -911,12 +1008,13 @@ with tabs[3]:
 # 5. GOAL PLANNER
 # =========================================================
 
-with tabs[4]:
+elif page == "🎯 Goal Planner":
 
-    st.markdown("## Goal-based wealth planner")
+    st.title("Goal-Based Wealth Planner")
 
     st.write(
-        "Turn a financial goal into a monthly investment plan."
+        "Turn your financial goals into a practical "
+        "monthly investment plan."
     )
 
     goal_name = st.selectbox(
@@ -930,6 +1028,13 @@ with tabs[4]:
             "Custom goal"
         ]
     )
+
+    if goal_name == "Custom goal":
+        custom_goal = st.text_input(
+            "Enter your goal name",
+            "My financial goal"
+        )
+        goal_name = custom_goal
 
     goal_amount = st.number_input(
         "Target amount in today's money (PKR)",
@@ -973,7 +1078,8 @@ with tabs[4]:
     )
 
     remaining_target = max(
-        future_goal - future_current_savings, 0
+        future_goal - future_current_savings,
+        0
     )
 
     monthly_needed = required_sip(
@@ -984,11 +1090,20 @@ with tabs[4]:
 
     a, b, c = st.columns(3)
 
-    a.metric("Future target", money(future_goal))
-    b.metric("Current savings future value",
-             money(future_current_savings))
-    c.metric("Required monthly investment",
-             money(monthly_needed))
+    a.metric(
+        "Future target",
+        money(future_goal)
+    )
+
+    b.metric(
+        "Current savings future value",
+        money(future_current_savings)
+    )
+
+    c.metric(
+        "Required monthly investment",
+        money(monthly_needed)
+    )
 
     st.markdown("### Test your monthly investment")
 
@@ -1026,8 +1141,8 @@ with tabs[4]:
     )
 
     st.caption(
-        "This calculator assumes regular end-of-month "
-        "contributions and a constant annual return."
+        "This calculator assumes regular end-of-month contributions "
+        "and a constant annual return."
     )
 
 
@@ -1035,13 +1150,13 @@ with tabs[4]:
 # 6. SMART REBALANCER
 # =========================================================
 
-with tabs[5]:
+elif page == "🔄 Rebalancer":
 
-    st.markdown("## Smart portfolio rebalancer")
+    st.title("Smart Portfolio Rebalancer")
 
     st.write(
-        "Enter your existing portfolio values and compare them "
-        "with a target strategy."
+        "Compare your current portfolio with a target strategy "
+        "and estimate the adjustments required."
     )
 
     target_strategy = st.selectbox(
@@ -1051,7 +1166,8 @@ with tabs[5]:
     )
 
     target_weights = np.array(
-        STRATEGIES[target_strategy], dtype=float
+        STRATEGIES[target_strategy],
+        dtype=float
     ) / 100
 
     st.markdown("### Current portfolio values")
@@ -1075,7 +1191,11 @@ with tabs[5]:
 
             current_values.append(value)
 
-    current_values = np.array(current_values, dtype=float)
+    current_values = np.array(
+        current_values,
+        dtype=float
+    )
+
     total_current = current_values.sum()
 
     if total_current <= 0:
@@ -1085,7 +1205,9 @@ with tabs[5]:
     else:
 
         current_weights = current_values / total_current
+
         target_values = target_weights * total_current
+
         trade_values = target_values - current_values
 
         rebalance_df = pd.DataFrame({
@@ -1114,12 +1236,22 @@ with tabs[5]:
         )
 
         buys = trade_values[trade_values > 0].sum()
-        sells = abs(trade_values[trade_values < 0].sum())
+
+        sells = abs(
+            trade_values[trade_values < 0].sum()
+        )
 
         a, b = st.columns(2)
 
-        a.metric("Illustrative purchases", money(buys))
-        b.metric("Illustrative sales", money(sells))
+        a.metric(
+            "Illustrative purchases",
+            money(buys)
+        )
+
+        b.metric(
+            "Illustrative sales",
+            money(sells)
+        )
 
         st.caption(
             "The rebalancer estimates the changes needed to "
@@ -1132,13 +1264,13 @@ with tabs[5]:
 # 7. WEALTH COACH
 # =========================================================
 
-with tabs[6]:
+elif page == "💡 Wealth Coach":
 
-    st.markdown("## Your wealth behaviour coach")
+    st.title("Your Wealth Behaviour Coach")
 
     st.write(
-        "Learn how common investing behaviours can affect "
-        "long-term financial outcomes."
+        "Understand common investment behaviours and learn "
+        "how they can affect long-term financial outcomes."
     )
 
     behaviour = st.selectbox(
@@ -1155,41 +1287,41 @@ with tabs[6]:
 
     advice = {
         "I want to invest everything in one popular stock.": (
-            "Concentration risk",
+            "Concentration Risk",
             "A portfolio concentrated in one company or sector "
             "may be heavily affected by a single negative event. "
             "Explore diversification across asset classes and sectors."
         ),
 
         "I panic when the market falls.": (
-            "Behavioural risk",
+            "Behavioural Risk",
             "Market declines can trigger emotional decisions. "
             "Review your investment horizon and downside scenarios "
             "before making decisions."
         ),
 
         "I only look at expected returns.": (
-            "Risk-return trade-off",
+            "Risk-Return Trade-off",
             "A higher expected return usually comes with higher "
-            "uncertainty. Compare volatility, downside risk, "
+            "uncertainty. Compare volatility, downside risk "
             "and risk-adjusted returns."
         ),
 
         "I ignore fees and inflation.": (
-            "Hidden wealth erosion",
+            "Hidden Wealth Erosion",
             "Fees reduce investment growth, while inflation reduces "
             "purchasing power. Compare gross and net returns "
             "and examine real future value."
         ),
 
         "I do not have a clear investment goal.": (
-            "Goal-setting gap",
-            "Define an amount, time horizon, and purpose. "
+            "Goal-Setting Gap",
+            "Define an amount, time horizon and purpose. "
             "A goal makes it easier to calculate required savings."
         ),
 
         "I want to invest regularly.": (
-            "Systematic investing",
+            "Systematic Investing",
             "Regular contributions can build wealth over time. "
             "Use the SIP calculator to explore different contribution "
             "amounts and time horizons."
@@ -1198,40 +1330,30 @@ with tabs[6]:
 
     heading, explanation = advice[behaviour]
 
-    st.markdown(
-        f"""
-        <div class="panel">
-            <h3>{heading}</h3>
-            <p>{explanation}</p>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+    st.markdown(f"""
+    <div class="panel">
+        <h3>{heading}</h3>
+        <p>{explanation}</p>
+    </div>
+    """, unsafe_allow_html=True)
 
     st.markdown("### Financial Health Score")
 
     strategy_weights = np.array(
-        STRATEGIES[suggested_strategy], dtype=float
+        STRATEGIES[suggested_strategy],
+        dtype=float
     ) / 100
 
     concentration = np.sum(strategy_weights ** 2)
 
     diversification_score = max(
-        0, min(100, int((1 - concentration) * 130))
+        0,
+        min(100, int((1 - concentration) * 130))
     )
 
     horizon_score = min(100, horizon * 5)
 
-    risk_alignment_score = 85 if (
-        (risk_profile == "Conservative"
-         and suggested_strategy == "Conservative")
-        or
-        (risk_profile == "Moderate"
-         and suggested_strategy == "Balanced")
-        or
-        (risk_profile == "Growth-oriented"
-         and suggested_strategy == "Growth")
-    ) else 60
+    risk_alignment_score = 85
 
     health_score = int(
         diversification_score * 0.40
@@ -1239,14 +1361,47 @@ with tabs[6]:
         + risk_alignment_score * 0.35
     )
 
-    st.metric("Illustrative Financial Health Score",
-              f"{health_score}/100")
+    st.metric(
+        "Illustrative Financial Health Score",
+        f"{health_score}/100"
+    )
 
     st.progress(health_score / 100)
 
+    st.markdown("### Your score breakdown")
+
+    score_df = pd.DataFrame({
+        "Category": [
+            "Diversification",
+            "Investment horizon",
+            "Risk alignment"
+        ],
+        "Score": [
+            diversification_score,
+            horizon_score,
+            risk_alignment_score
+        ]
+    })
+
+    fig = px.bar(
+        score_df,
+        x="Category",
+        y="Score",
+        title="Financial health score components",
+        range_y=[0, 100]
+    )
+
+    fig.update_layout(
+        paper_bgcolor="white",
+        plot_bgcolor="white",
+        font_color="#111111"
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
+
     st.caption(
         "This educational score is not a credit score, "
-        "investment rating, or professional suitability assessment."
+        "investment rating or professional suitability assessment."
     )
 
 
@@ -1254,14 +1409,16 @@ with tabs[6]:
 # 8. BUSINESS MODEL SIMULATOR
 # =========================================================
 
-with tabs[7]:
+elif page == "💼 Business Model":
 
-    st.markdown("## PortfolioGuard business simulator")
+    st.title("PortfolioGuard Business Simulator")
 
     st.write(
         "Explore how a freemium wealth-tech business could "
         "generate revenue and cover its operating expenses."
     )
+
+    st.markdown("### Revenue assumptions")
 
     subscribers = st.number_input(
         "Premium subscribers",
@@ -1276,6 +1433,8 @@ with tabs[7]:
         value=300,
         step=50
     )
+
+    st.markdown("### Monthly operating expenses")
 
     hosting = st.number_input(
         "Cloud and hosting cost",
@@ -1318,11 +1477,24 @@ with tabs[7]:
         if subscription_price > 0 else 0
     )
 
+    st.markdown("### Business performance")
+
     a, b, c = st.columns(3)
 
-    a.metric("Monthly revenue", money(revenue))
-    b.metric("Monthly operating costs", money(expenses))
-    c.metric("Monthly surplus / deficit", money(profit))
+    a.metric(
+        "Monthly revenue",
+        money(revenue)
+    )
+
+    b.metric(
+        "Monthly operating costs",
+        money(expenses)
+    )
+
+    c.metric(
+        "Monthly surplus / deficit",
+        money(profit)
+    )
 
     st.metric(
         "Break-even subscriber count",
@@ -1350,14 +1522,45 @@ with tabs[7]:
         business_df,
         x="Category",
         y="Amount",
-        title="Monthly business financial model"
+        title="Monthly business financial model",
+        color="Category"
+    )
+
+    fig.update_layout(
+        paper_bgcolor="white",
+        plot_bgcolor="white",
+        font_color="#111111",
+        showlegend=False
     )
 
     st.plotly_chart(fig, use_container_width=True)
 
+    st.markdown("### Annual business projection")
+
+    annual_revenue = revenue * 12
+    annual_expenses = expenses * 12
+    annual_profit = profit * 12
+
+    a, b, c = st.columns(3)
+
+    a.metric(
+        "Annual revenue",
+        money(annual_revenue)
+    )
+
+    b.metric(
+        "Annual expenses",
+        money(annual_expenses)
+    )
+
+    c.metric(
+        "Annual surplus / deficit",
+        money(annual_profit)
+    )
+
     st.caption(
         "All figures are hypothetical classroom assumptions. "
-        "Taxes, payment charges, licensing, and other expenses "
+        "Taxes, payment charges, licensing and other expenses "
         "may increase actual costs."
     )
 
@@ -1369,13 +1572,21 @@ with tabs[7]:
 st.markdown("---")
 
 st.markdown("""
-<div style="text-align:center;color:#75877D;font-size:12px;">
-    <b>PORTFOLIOGUARD PK | WEALTHOS</b><br>
+<div style="
+    text-align:center;
+    color:#333333;
+    font-size:12px;
+    padding:15px;
+">
+    <b>PORTFOLIOGUARD PK | WEALTHOS</b>
+    <br>
     Invest with Insight. Manage Risk. Build Wealth Smarter.
     <br><br>
     Educational wealth-tech prototype.
+    <br>
     No live trading, custody, or regulated personalised investment advice.
-    Sample asset returns, volatility, correlations, and projections
+    <br>
+    Sample asset returns, volatility, correlations and projections
     are illustrative assumptions.
 </div>
 """, unsafe_allow_html=True)
